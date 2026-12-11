@@ -435,7 +435,23 @@ const importMatching = (() => {
    * vincitore: il chiamante decide se la confidenza/il margine sul secondo classificato sono
    * sufficienti per procedere senza chiedere conferma.
    */
-  function rilevaChecklist(righeGrezze, elencoChecklist) {
+  function rilevaChecklist(righeGrezze, elencoChecklist, anagrafica = {}) {
+    // I due modelli ROY hanno le stesse domande del Carrefour storico.
+    // Evita falsi pareggi; usa un formato specifico solo se esplicito nei dati del PV.
+    const idStorico = 'carrefour_sopralluogo';
+    const idDaily = 'roy_carrefour_daily_sopralluogo';
+    const idExpress = 'roy_carrefour_express_sopralluogo';
+    const idsRoy = [idDaily, idExpress];
+    const pv = normalizzaTesto(anagrafica && anagrafica.punto_vendita);
+    const daily = /\bcarrefour daily\b/.test(pv);
+    const express = /\bcarrefour express\b/.test(pv);
+    const richiesto = daily !== express ? (daily ? idDaily : idExpress) : idStorico;
+    if (elencoChecklist.some(v => v.id === idStorico) &&
+        elencoChecklist.some(v => v.id === richiesto)) {
+      elencoChecklist = elencoChecklist.filter(v =>
+        ![idStorico, ...idsRoy].includes(v.id) || v.id === richiesto);
+    }
+
     const righeConId = righeGrezze.filter((r) => r.id_originale != null);
     const usaId = righeConId.length >= Math.max(3, righeGrezze.length * 0.3);
     const campioneTesto = righeGrezze.filter((r) => r.testo_originale).slice(0, 40);

@@ -29,6 +29,13 @@
       "checklist_ids": [
         "carrefour_sopralluogo"
       ]
+    },
+    {
+      "nome": "ROY Carrefour",
+      "checklist_ids": [
+        "roy_carrefour_daily_sopralluogo",
+        "roy_carrefour_express_sopralluogo"
+      ]
     }
   ]
 }

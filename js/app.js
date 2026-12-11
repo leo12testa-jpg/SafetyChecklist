@@ -661,7 +661,7 @@ const nuovoSopralluogoScreen = (() => {
           checklist: await checklistEngine.carica(id, versione)
         }))
       );
-      const rilevamento = importMatching.rilevaChecklist(righe, elencoChecklistConDati);
+      const rilevamento = importMatching.rilevaChecklist(righe, elencoChecklistConDati, anagrafica);
       if (!rilevamento.checklistId) {
         throw new Error('Nessuna checklist disponibile corrisponde a questo PDF: verifica di essere nella versione più recente dell\'app.');
       }
