@@ -13,7 +13,7 @@ async function check(name,fn){try{const details=await fn();report.tests.push({na
     await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await page.waitForFunction(()=>navigator.serviceWorker.controller!=null);
     const scope=await page.evaluate(async()=>(await navigator.serviceWorker.ready).scope);assert.equal(scope,url);assert.match(await page.locator('#versione-app').textContent(),/qa-old/);
   });
-  await check('PWA cache completa delle cinque checklist prima dell offline',async()=>{
+  await check('PWA cache completa di tutte le checklist prima dell offline',async()=>{
     const cached=await page.evaluate(async()=>{
       const cache=await caches.open('safety-checklist-shell-qa-old'),index=await(await fetch('checklists/index.json')).json();
       const missing=[];for(const c of index.checklists)if(!await cache.match(new URL('checklists/'+c.id+'.json?v='+c.versione,location.href)))missing.push(c.id);return missing;
@@ -64,7 +64,7 @@ async function check(name,fn){try{const details=await fn();report.tests.push({na
     assert.equal(await page.evaluate(async id=>(await db.leggiSopralluogo(id)).risposte[0].note,id),'QA-NOTA-AUTOSALVATA');
     assert.equal(await page.locator('#banner-aggiornamento').isVisible(),false);
   });
-  await check('riapertura offline sessione verificata, cinque audit e sette DVR con PDF',async()=>{
+  await check('riapertura offline sessione verificata, sette audit e sette DVR con PDF',async()=>{
     // Stop the local HTTP server's responses: cached SW must supply the entire app.
     server.serverDown(true);await context.setOffline(true);await page.reload();await page.waitForFunction(()=>appIdentity.current()!=null);
     const result=await page.evaluate(async id=>{
@@ -72,7 +72,7 @@ async function check(name,fn){try{const details=await fn();report.tests.push({na
       for(const c of index.checklists)loaded.push((await checklistEngine.carica(c.id)).id);
       const r=await db.leggiSopralluogo(id),cl=await checklistEngine.carica(r.checklist_id),blob=await pdf.generaReport(cl,r);
       return {loaded,bytes:(await pdf.leggiArrayBuffer(blob)).byteLength,note:r.risposte[0].note};
-    },id);assert.equal(result.loaded.filter(x=>!x.startsWith('dvr_')).length,5);assert.equal(result.loaded.filter(x=>x.startsWith('dvr_')).length,7);assert.ok(result.bytes>1000);assert.equal(result.note,'QA-NOTA-AUTOSALVATA');return result;
+    },id);assert.equal(result.loaded.filter(x=>!x.startsWith('dvr_')).length,7);assert.ok(result.loaded.includes('roy_carrefour_daily_sopralluogo'));assert.ok(result.loaded.includes('roy_carrefour_express_sopralluogo'));assert.equal(result.loaded.filter(x=>x.startsWith('dvr_')).length,7);assert.ok(result.bytes>1000);assert.equal(result.note,'QA-NOTA-AUTOSALVATA');return result;
   });
   await check('PWA nessun errore JavaScript',async()=>{assert.deepEqual(report.errors,[]);});
 })().catch(e=>{report.fatal=e.stack;console.error(e);process.exitCode=1;}).finally(async()=>{
