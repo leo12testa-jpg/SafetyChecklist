@@ -63,9 +63,10 @@ header h1 small{font-weight:400;color:var(--mute);font-size:14px;margin-left:8px
   <img class="brand-mark" src="../assets/logo_colligo.webp" alt="Colligo">
   <h1 id="titolo">Planimetrie emergenza<small id="sotto"></small></h1>
   <span id="stato"></span>
-  <button id="bElenco">Sopralluoghi</button>
-  <button id="bDati">Dati e pianta</button>
-  <button id="bInvia" class="pri">Fine sopralluogo</button>
+  <button id="bNuovaPianta" class="header-new">+ Nuova pianta</button>
+  <button id="bElenco">Archivio</button>
+  <button id="bDati">Dati</button>
+  <button id="bInvia" class="pri">Esporta</button>
 </header>
 
 <style>
@@ -83,11 +84,13 @@ main{position:relative;overflow:hidden;background:var(--plane);touch-action:none
 <main id="stage">
   <div id="piano"><img id="img" alt="Pianta"><svg id="ov"></svg></div>
   <div id="vuoto">
-    <h2>Planimetrie di emergenza</h2>
-    <p>Carica un PDF o un’immagine della pianta. Seleziona un presidio Colligo e posiziona il segno con un tocco.</p>
-    <button class="pri" id="bCaricaVuoto">Carica pianta</button><button id="bElencoVuoto">Nuovo / apri sopralluogo</button><p class="nota">Rilievi salvati solo su questo dispositivo.</p>
+    <div class="upload-icon" aria-hidden="true">PDF</div>
+    <h2>Carica la planimetria</h2>
+    <p>Apri il PDF o un'immagine, scegli i presidi e tocca i punti sulla pianta.</p>
+    <button class="pri" id="bCaricaVuoto">Carica PDF o immagine</button><button id="bElencoVuoto">Apri un rilievo salvato</button><p class="nota">Rilievi salvati solo su questo dispositivo.</p>
   </div>
   <div id="suggerimento" class="hid"></div>
+  <div id="caricamento" class="hid" role="status" aria-live="polite"></div>
   <div id="zoom" class="hid"><button id="zPiu" aria-label="Ingrandisci">+</button><button id="zMeno" aria-label="Riduci">−</button><button id="zAdatta" aria-label="Adatta" style="font-size:14px">⤢</button></div>
 </main>
 
@@ -104,14 +107,22 @@ footer{border-top:1px solid var(--line);padding:8px 10px;display:grid;gap:8px}
 #info{font-size:14px;color:var(--mute)}
 </style>
 <footer id="piede" class="hid">
+  <div class="palette-head"><div><h2>Presidi</h2><p id="info" aria-live="polite"></p></div><button id="bSposta" aria-pressed="false">Sposta</button></div>
+  <div class="palette-tools">
+    <input id="cercaPresidio" type="search" aria-label="Cerca presidio" placeholder="Cerca un presidio..." autocomplete="off">
+    <div id="categorie" aria-label="Categorie presidi">
+      <button data-cat="rapidi" aria-pressed="true">Rapidi</button><button data-cat="antincendio" aria-pressed="false">Antincendio</button><button data-cat="esodo" aria-pressed="false">Esodo</button><button data-cat="sganci" aria-pressed="false">Sganci</button><button data-cat="tutti" aria-pressed="false">Tutti</button>
+    </div>
+  </div>
   <div id="barra"></div>
   <div id="azioni">
     <button id="bAnnulla">Annulla</button>
-    <span id="info"></span><span class="sp"></span>
+    <button id="bModifica" disabled>Modifica</button><span class="sp"></span>
     <button id="bElimina" class="hid" style="color:var(--red)">Elimina</button>
   </div>
 </footer>
 </div>
+<input id="fPiantaRapida" type="file" accept="application/pdf,image/*" class="hid" aria-label="Carica planimetria">
 
 <style>
 .foglio{position:fixed;inset:0;background:rgb(0 0 0/.35);display:grid;place-items:end center;z-index:20}
@@ -171,10 +182,36 @@ footer{border-top:1px solid var(--line);padding:8px 10px;display:grid;gap:8px}
   <h3>Sopralluogo finito</h3>
   <p id="fineTesto"></p>
   <div id="fineConta" class="nota"></div>
-  <div class="bott"><button class="pri" id="bCondividi">Condividi rilievo</button><button id="bEsporta">Scarica rilievo JSON</button><button id="bPdf">Anteprima rilievo PDF</button><span class="sp"></span><button id="bFineOk">Chiudi</button></div>
+  <div class="bott"><button class="pri" id="bCondividi">Condividi rilievo</button><button id="bEsporta">Scarica rilievo JSON</button><button id="bPdf">Anteprima rilievo PDF</button><span class="sp"></span><button id="bFineDati">Completa dati</button><button id="bFineOk">Chiudi</button></div>
   <p class="nota" id="fineEsito"></p>
 </div></div>
 
+<style>
+#app{grid-template-areas:"head" "stage";grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#app header{grid-area:head;min-height:64px}#stage{grid-area:stage;min-height:0}#piede{grid-area:palette;min-height:0}
+#app:not(.has-plan) .header-new,#app:not(.has-plan) #bInvia{display:none}
+#app.has-plan{grid-template-areas:"head head" "palette stage";grid-template-columns:292px minmax(0,1fr)}
+#app header h1 small{display:none}#app header #stato{font-size:12px;max-width:180px;white-space:normal;line-height:1.2}
+#app header button{font-size:13px;padding:0 10px;min-height:42px}
+#app #vuoto{background:#fff;border:1px dashed #b6c6d6;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));border-radius:24px;padding:32px;box-shadow:0 12px 40px #173a5910}
+#vuoto h2{color:#1e3a5f;font-size:30px;max-width:none}#vuoto p{font-size:15px;line-height:1.5}#vuoto button{min-height:50px}
+.upload-icon{margin:0 auto 4px;display:grid;place-items:center;width:70px;height:80px;background:#edf4fb;border:2px solid #c8dbee;border-radius:12px;color:#245c99;font-weight:800;letter-spacing:1px;font-size:19px}
+#app #piede{padding:14px 12px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;border-top:0;border-right:1px solid #cdd8e4;overflow:hidden}
+.palette-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.palette-head h2{font-size:22px;color:#1e3a5f;margin:0}.palette-head p{margin:1px 0 0;font-size:12px;line-height:1.2;color:#64748b}
+#bSposta{font-size:13px;font-weight:650;padding:0 11px}#bSposta.on{background:#1e3a5f;color:white}
+.palette-tools{display:grid;gap:8px}#cercaPresidio{background:#f8fafc;padding:9px 10px;font-size:16px}
+#categorie{display:flex;flex-wrap:wrap;gap:5px}#categorie button{font-size:12px;min-height:36px;border-radius:8px;font-weight:600;padding:0 9px;color:#39516b;background:#f4f7fa}#categorie button[aria-pressed=true]{background:#e2eef9;border-color:#94b8dc;color:#184d83}
+#barra{display:grid;grid-template-columns:1fr;align-content:start;gap:7px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:none;padding:1px 2px 6px 1px}
+#app .chip{display:grid;grid-template-columns:45px minmax(0,1fr) auto;gap:9px;min-height:55px;align-items:center;text-align:left;padding:7px 8px;border:1px solid #dbe4ed;border-radius:10px;line-height:1.2;white-space:normal;width:100%}
+#app .chip .sigla{display:grid;place-items:center;min-height:34px;border-radius:7px;color:white;font-size:13px;font-weight:750;padding:3px;white-space:nowrap}
+#app .chip .nome{font-size:13px;font-weight:650;white-space:normal;color:inherit}#app .chip .cnt{background:#e7edf4;border-radius:12px;padding:2px 6px;min-width:22px;color:#425b74;text-align:center;font-size:12px}
+#app .chip.on{background:#e8f1fd;border:2px solid #2f70b6;color:#153f72;padding:6px 7px}#app .chip.on .nome{color:inherit}#app .chip.on .cnt{color:#245c99;background:#d7e8fc}
+#app #azioni{gap:5px;flex-wrap:nowrap;border-top:1px solid #dbe4ed;padding-top:9px}#azioni button{font-size:12px;padding:0 8px;min-height:44px}#azioni button:disabled{opacity:.42;cursor:default}#azioni .sp{display:none}
+#suggerimento{box-shadow:0 3px 12px #163c591a;z-index:2;max-width:calc(100% - 85px);font-size:13px;pointer-events:none;color:#1e3a5f;font-weight:600}
+#caricamento{position:absolute;inset:0;display:grid;place-items:center;z-index:8;background:#ecf2f9ed;color:#1e3a5f;padding:28px;text-align:center;font-weight:650}
+#caricamento.errore{inset:auto 12px 12px;background:#fff2f1;border:1px solid #e8b5b1;color:#982522;padding:12px;border-radius:10px;pointer-events:none}
+@media(max-width:700px){#app.has-plan{grid-template-areas:"head" "stage" "palette";grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) min(39dvh,310px)}#app header{min-height:0;gap:6px}#app header h1{flex:1 1 32%;font-size:16px}#app header #stato{width:auto;max-width:none;flex:1 0 100%;order:4;line-height:1.1}#app header button{min-height:38px;font-size:12px;padding:0 8px}#app #piede{padding:8px 10px;gap:6px;border-right:0;border-top:1px solid #ccd8e4;grid-template-rows:auto auto minmax(0,1fr) auto}.palette-head h2{font-size:17px}.palette-head p{font-size:11px}#bSposta{min-height:34px}.palette-tools{gap:5px}#cercaPresidio{min-height:36px;padding:4px 8px}#categorie{flex-wrap:nowrap;overflow-x:auto}#categorie button{white-space:nowrap;min-height:32px;flex:none}#barra{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#app .chip{grid-template-columns:35px minmax(0,1fr);min-height:48px;gap:6px;padding:5px}#app .chip.on{padding:4px}#app .chip .sigla{font-size:11px;min-height:31px}#app .chip .nome{font-size:12px}#app .chip .cnt{display:none}#app #azioni{padding-top:3px}#azioni button{flex:1;min-height:36px}#app #vuoto{padding:22px}#vuoto h2{font-size:25px}}
+</style>
 <script>
 {
 /* ---------- tipi di presidio (sigle Colligo) ---------- */
@@ -208,14 +245,14 @@ const vuoto=()=>({id:nuovoId(),formato:'colligo-sopralluogo-pem/1',dati:{cliente
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const IDB={
   apri(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('pem_sopralluogo',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})},
-  async put(k,v){try{const d=await this.apri();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)});return true}catch(e){return false}},
-  async get(k){try{const d=await this.apri();return await new Promise((ok,ko)=>{const r=d.transaction('img').objectStore('img').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}catch(e){return null}},
+  async put(k,v){try{const record={type:v.type,bytes:await v.arrayBuffer()};const d=await this.apri();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(record,k);t.oncomplete=ok;t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});return true}catch(e){return false}},
+  async get(k){try{const d=await this.apri();const v=await new Promise((ok,ko)=>{const r=d.transaction('img').objectStore('img').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});return v instanceof Blob?v:v?.bytes instanceof ArrayBuffer?new Blob([v.bytes],{type:v.type}):null}catch(e){return null}},
   async remove(k){try{const d=await this.apri();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');t.objectStore('img').delete(k);t.oncomplete=ok;t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});return true}catch(e){return false}}
 };
 function salvaLocale(){
   if(!S)return;
   const idx=LS.get('pem_elenco')||{};
-  idx[S.id]={id:S.id,sede:S.dati.sede,cliente:S.dati.cliente,piano:S.dati.piano,agg:S.agg,n:S.presidi.length,stato:S.stato};
+  idx[S.id]={id:S.id,sede:S.dati.sede,cliente:S.dati.cliente,piano:S.dati.piano,agg:S.agg,n:S.presidi.length,stato:S.stato,nomePianta:S.pianta?.nome||''};
   return LS.set('pem_s_'+S.id,S)&&LS.set('pem_elenco',idx)&&LS.set('pem_corrente',S.id);
 }
 
@@ -236,13 +273,13 @@ async function mostraPianta(){
   const render=++renderPianta,doc=S,p=doc&&doc.pianta;
   if(blobPianta){URL.revokeObjectURL(blobPianta);blobPianta=null;}
   img.removeAttribute('src');ov.innerHTML='';
-  $('vuoto').classList.toggle('hid',!!p);$('zoom').classList.toggle('hid',!p);$('piede').classList.toggle('hid',!p);
+  $('app').classList.toggle('has-plan',!!p);$('vuoto').classList.toggle('hid',!!p);$('zoom').classList.toggle('hid',!p);$('piede').classList.toggle('hid',!p);
   if(!p){img.removeAttribute('src');ov.innerHTML='';return}
   let src=null;
   if(!src){const b=await IDB.get('img_'+doc.id);if(render!==renderPianta)return;if(b){blobPianta=URL.createObjectURL(b);src=blobPianta;}}
   if(!src&&typeof p.dataUrl==='string'&&/^data:image\/(png|jpeg|webp);base64,/i.test(p.dataUrl))src=p.dataUrl;
-  if(!src){stato('Pianta non trovata su questo dispositivo: ricaricala da Dati e pianta');return}
-  img.onload=()=>{if(render!==renderPianta)return;img.width=p.w;img.height=p.h;ov.setAttribute('width',p.w);ov.setAttribute('height',p.h);ov.setAttribute('viewBox','0 0 '+p.w+' '+p.h);adatta();disegna()};
+  if(!src){stato('Pianta non trovata su questo dispositivo: ricaricala da Dati');return}
+  img.onload=()=>{if(render!==renderPianta)return;img.width=p.w;img.height=p.h;ov.setAttribute('width',p.w);ov.setAttribute('height',p.h);ov.setAttribute('viewBox','0 0 '+p.w+' '+p.h);adatta();disegna();aggiornaSuggerimento()};
   img.onerror=()=>{if(render===renderPianta)stato('Pianta non leggibile: ricarica il file');};img.src=src;
 }
 function caricaScript(u){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ko(new Error('script'));document.head.appendChild(s)})}
@@ -270,27 +307,31 @@ async function immagineRidotta(file){
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   return {blob:await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.9)),w:c.width,h:c.height,ritaglio:null};
 }
-async function caricaPianta(file){
-  if(!file)return;
-  if(file.size>50*1024*1024){$('prog').textContent='Il file supera 50 MB.';return;}
-  if(!S)S=vuoto();
-  const doc=S;
-  if(S.pianta&&(S.presidi.length||S.frecce.length||S.vsq.length)&&!confirm('Sostituire la pianta? Le annotazioni saranno azzerate, per evitare posizioni errate.'))return;
+let caricando=false,timeoutErrore;
+function statoCarica(t,errore=false){
+  clearTimeout(timeoutErrore);const el=$('caricamento');el.textContent=t;el.classList.toggle('hid',!t);el.classList.toggle('errore',errore);
+  if(errore)timeoutErrore=setTimeout(()=>el.classList.add('hid'),10000);
+}
+async function caricaPianta(file,{nuovo=false}={}){
+  if(!file||caricando)return;
+  const errore=t=>{$('prog').textContent=t;statoCarica(t,true);stato(t);};
+  if(file.size>50*1024*1024){errore('Il file supera 50 MB.');return;}
+  const precedente=S,doc=(nuovo&&S?.pianta)||!S?vuoto():S;
+  if(doc.pianta&&(doc.presidi.length||doc.frecce.length||doc.vsq.length)&&!confirm('Sostituire la pianta? Le annotazioni saranno azzerate, per evitare posizioni errate.'))return;
+  caricando=true;statoCarica('Caricamento della pianta...');$('prog').textContent='Caricamento della pianta...';
+  const pulsanti=['bNuovaPianta','bElenco','bDati','bInvia','bCaricaVuoto','bElencoVuoto','bNuovo','bDatiOk','bEliminaS','fPianta'];
+  pulsanti.forEach(id=>$(id).disabled=true);
   try{
     const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
     const r=isPdf?await pdfInImmagine(file):await immagineRidotta(file);
-    if(S!==doc)throw Error('Il sopralluogo è cambiato durante il caricamento.');
-    if(S.pianta&&(S.presidi.length||S.frecce.length||S.vsq.length)){
-      const rap=a=>a.w/a.h;
-      if(Math.abs(rap(r)-rap(S.pianta))>0.02)$('prog').textContent='Attenzione: la nuova pianta ha proporzioni diverse, controlla la posizione dei presidi.';
-    }
-    if(!r.blob||!await IDB.put('img_'+doc.id,r.blob))throw new Error('Spazio locale insufficiente: pianta non salvata.');
-    if(S!==doc)return;
-    S.pianta={nome:file.name,w:r.w,h:r.h,ritaglio:r.ritaglio,pdf:isPdf,assetId:null,url:null};
-    S.presidi=[];S.frecce=[];S.vsq=[];annulla=[];seleziona(null);
-    $('prog').textContent=(r.ritaglio?'Pianta Colligo riconosciuta. ':'')+'Pianta salvata su questo dispositivo.';
-    modificato();aggiornaTitolo();mostraPianta();
-  }catch(e){$('prog').textContent='Non riesco a leggere il file: '+((e&&e.message)||e)}
+    if(S!==precedente)throw Error('Il sopralluogo è cambiato durante il caricamento.');
+    if(!r.blob||!await IDB.put('img_'+doc.id,r.blob))throw Error('Spazio locale insufficiente: pianta non salvata.');
+    S=doc;S.pianta={nome:file.name,w:r.w,h:r.h,ritaglio:r.ritaglio,pdf:isPdf,assetId:null,url:null};
+    S.presidi=[];S.frecce=[];S.vsq=[];annulla=[];frecciaDa=null;modo='E';categoria='rapidi';$('cercaPresidio').value='';
+    seleziona(null);barra();$('prog').textContent=(r.ritaglio?'Pianta Colligo riconosciuta. ':'')+'Pianta salvata su questo dispositivo.';
+    modificato();aggiornaTitolo();mostraPianta();statoCarica('');
+  }catch(e){errore('Non riesco a leggere il file: '+((e&&e.message)||e));}
+  finally{caricando=false;pulsanti.forEach(id=>$(id).disabled=false);}
 }
 
 /* ---------- vista: zoom e spostamento ---------- */
@@ -335,6 +376,7 @@ function disegna(){
        `<text x="${x}" y="${y+F*0.36}" font-size="${F}" font-weight="700" fill="#fff" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif">${txt}</text></g>`;
   }
   ov.innerHTML=h;
+  aggiornaConteggi();
   $('info').textContent=`${S.presidi.length} presidi · ${S.frecce.length} frecce · ${S.vsq.length} "Voi siete qui"`;
 }
 
@@ -354,7 +396,7 @@ function trova(cx,cy){
 const ogg=s=>s&&(s.k==='p'?S.presidi:s.k==='f'?S.frecce:S.vsq).find(o=>o.id===s.id);
 function memorizza(){annulla.push(JSON.stringify({p:S.presidi,f:S.frecce,v:S.vsq}));if(annulla.length>60)annulla.shift()}
 function prossimoNumero(s){let m=0;for(const p of S.presidi)if(p.s===s)m=Math.max(m,parseInt(p.n)||0);return String(m+1)}
-function seleziona(s){sel=s;$('bElimina').classList.toggle('hid',!s);disegna();aggiornaSuggerimento()}
+function seleziona(s){sel=s;$('bElimina').classList.toggle('hid',!s);$('bModifica').disabled=!s;disegna();aggiornaSuggerimento()}
 function apriScheda(){
   const o=ogg(sel);if(!o)return;
   const isP=sel.k==='p',isV=sel.k==='v';
@@ -371,7 +413,7 @@ function disegnaDir(d){$('sDir').innerHTML=DIR.map(([k,f])=>`<button data-d="${k
 /* ---------- tocchi: tocca per incollare, trascina per spostare, due dita per zoom ---------- */
 const punti=new Map();let gesto=null;
 stage.addEventListener('pointerdown',e=>{
-  if(!S||!S.pianta||e.target.closest('#zoom,#suggerimento'))return;
+  if(caricando||!S||!S.pianta||e.target.closest('#zoom,#suggerimento'))return;
   stage.setPointerCapture(e.pointerId);punti.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(punti.size===1){
     const h=trova(e.clientX,e.clientY);
@@ -440,13 +482,26 @@ function tocco(cx,cy,hit){
 }
 
 /* ---------- tavolozza ---------- */
-function barra(){
-  const chip=(k,b,sp,col)=>`<button class="chip${modo===k?' on':''}" data-m="${k}"><i class="pt" style="background:${col}"></i><b>${esc(b)}</b><span>${esc(sp)}</span></button>`;
-  $('barra').innerHTML=chip('SPOSTA','✥','Seleziona','#888')+'<i class="sep"></i>'+
-    TIPI.filter(t=>t[2]===R).map(t=>chip(t[0],t[0],t[1],t[2])).join('')+'<i class="sep"></i>'+
-    TIPI.filter(t=>t[2]===G).map(t=>chip(t[0],t[0],t[1],t[2])).join('')+'<i class="sep"></i>'+
-    chip('FRECCIA','➜','Via di fuga',G)+chip('VSQ','●','Voi siete qui',B);
+const CATALOGO=[...TIPI.map(t=>({k:t[0],nome:t[1],col:t[2],badge:t[0],cat:t[2]===G?'esodo':/^(SG|VG)/.test(t[0])?'sganci':'antincendio'})),{k:'FRECCIA',badge:'\u279c',nome:'Via di fuga',col:G,cat:'esodo'},{k:'VSQ',badge:'VSQ',nome:'Voi siete qui',col:B,cat:'esodo'}];
+const RAPIDI=['E','CO2','I','N','U','FRECCIA','VSQ','PR','AI','SG'];
+let categoria='rapidi';
+function conta(k){return !S?0:k==='FRECCIA'?S.frecce.length:k==='VSQ'?S.vsq.length:S.presidi.filter(p=>p.s===k).length;}
+function aggiornaConteggi(){
+  $('barra').querySelectorAll('[data-m]').forEach(b=>b.querySelector('.cnt').textContent=conta(b.dataset.m));
+  $('bAnnulla').disabled=!annulla.length;$('bModifica').disabled=!sel;
 }
+function barra(){
+  const q=$('cercaPresidio').value.trim().toLocaleLowerCase('it');
+  const lista=q?CATALOGO.filter(t=>(t.k+' '+t.nome).toLocaleLowerCase('it').includes(q)):categoria==='rapidi'?RAPIDI.map(k=>CATALOGO.find(t=>t.k===k)):CATALOGO.filter(t=>categoria==='tutti'||t.cat===categoria);
+  $('categorie').querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',String(!q&&b.dataset.cat===categoria)));
+  $('barra').innerHTML=lista.map(t=>`<button class="chip${modo===t.k?' on':''}" aria-pressed="${modo===t.k}" data-m="${t.k}"><b class="sigla" style="background:${t.col}">${esc(t.badge)}</b><span class="nome">${esc(t.nome)}</span><span class="cnt">${conta(t.k)}</span></button>`).join('')||'<p class="nota">Nessun presidio trovato.</p>';
+  $('bSposta').classList.toggle('on',modo==='SPOSTA');$('bSposta').setAttribute('aria-pressed',String(modo==='SPOSTA'));aggiornaConteggi();
+}
+function scegli(k){modo=k;frecciaDa=null;seleziona(null);const pos=$('barra').scrollTop;barra();$('barra').scrollTop=pos;aggiornaSuggerimento();}
+$('categorie').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;categoria=b.dataset.cat;$('cercaPresidio').value='';barra();$('barra').scrollTop=0;});
+$('cercaPresidio').addEventListener('input',()=>{barra();$('barra').scrollTop=0;});
+$('bSposta').onclick=()=>scegli('SPOSTA');
+$('bModifica').onclick=apriScheda;
 function aggiornaSuggerimento(){
   const el=$('suggerimento');let t='';
   if(modo==='FRECCIA')t=frecciaDa?'Tocca dove punta la freccia':'Tocca l\'inizio della freccia';
@@ -456,7 +511,7 @@ function aggiornaSuggerimento(){
   if(sel)t='Selezionato: trascina per spostare, tocca di nuovo per modificare';
   el.textContent=t;el.classList.toggle('hid',!t||!S||!S.pianta);
 }
-$('barra').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;modo=b.dataset.m;frecciaDa=null;seleziona(null);barra();aggiornaSuggerimento()});
+$('barra').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;scegli(b.dataset.m)});
 
 /* ---------- pulsanti ---------- */
 $('bAnnulla').onclick=()=>{const u=annulla.pop();if(!u)return;const o=JSON.parse(u);S.presidi=o.p;S.frecce=o.f;S.vsq=o.v;modificato();seleziona(null)};
@@ -476,7 +531,12 @@ const CAMPI=['cliente','sede','indirizzo','piano','data','vigilanza','raccolta',
 const idCampo=c=>'d'+c[0].toUpperCase()+c.slice(1);
 function apriDati(){if(!S)S=vuoto();CAMPI.forEach(c=>$(idCampo(c)).value=S.dati[c]||'');$('prog').textContent=S.pianta?('Pianta: '+(S.pianta.nome||'caricata')+(S.pianta.ritaglio?' (pianta base Colligo)':'')):'';$('fDati').classList.remove('hid')}
 CAMPI.forEach(c=>$(idCampo(c)).addEventListener('change',()=>{if(!S)S=vuoto();S.dati[c]=$(idCampo(c)).value.trim();modificato();aggiornaTitolo()}));
-$('bDati').onclick=apriDati;$('bCaricaVuoto').onclick=()=>{apriDati();$('fPianta').click()};
+$('bDati').onclick=apriDati;
+function scegliPianta(){if(!caricando)$('fPiantaRapida').click();}
+$('bCaricaVuoto').onclick=scegliPianta;$('bNuovaPianta').onclick=scegliPianta;
+$('fPiantaRapida').addEventListener('change',e=>{caricaPianta(e.target.files[0],{nuovo:true});e.target.value=''});
+stage.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault();});
+stage.addEventListener('drop',e=>{if(!e.dataTransfer?.files.length)return;e.preventDefault();caricaPianta(e.dataTransfer.files[0],{nuovo:true});});
 $('fPianta').addEventListener('change',e=>{caricaPianta(e.target.files[0]);e.target.value=''});
 $('bDatiOk').onclick=()=>$('fDati').classList.add('hid');
 let confermaElimina=0;
@@ -488,7 +548,7 @@ $('bEliminaS').onclick=async()=>{
   S=null;$('fDati').classList.add('hid');aggiornaTitolo();mostraPianta();apriElenco();
 };
 function aggiornaTitolo(){
-  $('titolo').firstChild.textContent=S&&(S.dati.sede||S.dati.cliente)?(S.dati.sede||S.dati.cliente):'Planimetrie emergenza';
+  $('titolo').firstChild.textContent=S&&(S.dati.sede||S.dati.cliente)?(S.dati.sede||S.dati.cliente):S?.pianta?.nome||'Planimetrie emergenza';
   $('sotto').textContent=S&&S.dati.piano?S.dati.piano:'';
 }
 
@@ -497,7 +557,7 @@ function apriElenco(){
   const loc=Object.values(LS.get('pem_elenco')||{});
   const v=loc.sort((a,b)=>(b.agg||0)-(a.agg||0));
   $('eNota').textContent='Archivio locale. Scarica o condividi il rilievo prima di cambiare dispositivo.';
-  $('eLista').innerHTML=v.length?v.map(x=>`<button data-id="${esc(x.id)}"><b>${esc(x.sede||x.cliente||'Senza nome')}${x.piano?' – '+esc(x.piano):''}</b><span>${esc(new Date(x.agg||0).toLocaleString('it-IT'))} · ${x.n||0} presidi${x.stato==='pronto'?' · finito':''}</span></button>`).join(''):'<p class="nota">Nessun sopralluogo ancora.</p>';
+  $('eLista').innerHTML=v.length?v.map(x=>`<button data-id="${esc(x.id)}"><b>${esc(x.sede||x.cliente||x.nomePianta||'Senza nome')}${x.piano?' – '+esc(x.piano):''}</b><span>${esc(new Date(x.agg||0).toLocaleString('it-IT'))} · ${x.n||0} presidi${x.stato==='pronto'?' · finito':''}</span></button>`).join(''):'<p class="nota">Nessun sopralluogo ancora.</p>';
   $('fElenco').classList.remove('hid');
 }
 $('eLista').addEventListener('click',async e=>{
@@ -506,9 +566,9 @@ $('eLista').addEventListener('click',async e=>{
   if(!doc)return;
   apri(JSON.parse(JSON.stringify(doc)));$('fElenco').classList.add('hid');
 });
-function apri(doc){S=doc;sel=null;frecciaDa=null;annulla=[];LS.set('pem_corrente',S.id);aggiornaTitolo();barra();mostraPianta();aggiornaSuggerimento();stato('Salvato su questo dispositivo')}
+function apri(doc){S=doc;sel=null;$('bElimina').classList.add('hid');frecciaDa=null;annulla=[];modo='E';categoria='rapidi';$('cercaPresidio').value='';LS.set('pem_corrente',S.id);aggiornaTitolo();barra();mostraPianta();aggiornaSuggerimento();stato('Salvato su questo dispositivo')}
 $('bElenco').onclick=apriElenco;$('bElencoVuoto').onclick=apriElenco;
-$('bNuovo').onclick=()=>{apri(vuoto());$('fElenco').classList.add('hid');salvaLocale();apriDati()};
+$('bNuovo').onclick=()=>{$('fElenco').classList.add('hid');scegliPianta()};
 $('bImporta').onclick=()=>$('fImporta').click();
 $('fImporta').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -545,7 +605,7 @@ $('bInvia').onclick=()=>{
   if(!S.pianta||!img.complete||!img.naturalWidth){stato('Carica una pianta prima di concludere il rilievo');apriDati();return;}
   const completo=!!(S.dati.cliente&&S.dati.sede&&S.dati.indirizzo&&S.dati.piano&&S.vsq.length&&S.presidi.some(p=>p.s==='U'));
   modificato(completo);
-  const nome=(S.dati.sede||S.dati.cliente||'senza nome')+(S.dati.piano?' – '+S.dati.piano:'');
+  const nome=(S.dati.sede||S.dati.cliente||S.pianta?.nome||'senza nome')+(S.dati.piano?' – '+S.dati.piano:'');
   $('fineTesto').textContent=nome+'. Esporta il rilievo JSON e consegnalo insieme al DWG/DXF al tecnico Colligo per la tavola definitiva. Il PDF è una bozza del rilievo, non una planimetria validata.';
   const manca=[];if(!S.vsq.length)manca.push('nessun "Voi siete qui"');if(!S.presidi.some(p=>p.s==='U'))manca.push('nessuna uscita di emergenza');
   for(const [k,l] of [['cliente','cliente'],['sede','sede'],['indirizzo','indirizzo'],['piano','piano']])if(!S.dati[k])manca.push(l);
@@ -562,7 +622,7 @@ async function datiEsportati(conImmagine){
   }
   return d;
 }
-const nomeFile=()=>('sopralluogo_'+(S.dati.sede||S.dati.cliente||'pem')+'_'+(S.dati.piano||'')).replace(/[^A-Za-z0-9 _-]+/g,'').trim().replace(/\s+/g,'_')+'.json';
+const nomeFile=()=>('sopralluogo_'+(S.dati.sede||S.dati.cliente||S.pianta?.nome?.replace(/\.[^.]+$/,'')||'pem')+'_'+(S.dati.piano||'')).replace(/[^A-Za-z0-9 _-]+/g,'').trim().replace(/\s+/g,'_')+'.json';
 async function fileEsportato(){const d=await datiEsportati(true);if(d.pianta&&!d.pianta.dataUrl)throw Error('Pianta non disponibile');return new File([JSON.stringify(d)],nomeFile(),{type:'application/json'})}
 $('bCondividi').onclick=async()=>{
   try{const f=await fileEsportato();
@@ -589,6 +649,7 @@ $('bPdf').onclick=async()=>{
     pdf.save(nomeFile().replace(/\.json$/,'_BOZZA.pdf'));$('fineEsito').textContent='Anteprima PDF scaricata.';
   }catch(e){$('fineEsito').textContent='Anteprima non disponibile: '+(e.message||'errore');}
 };
+$('bFineDati').onclick=()=>{$('fFine').classList.add('hid');apriDati()};
 $('bFineOk').onclick=()=>$('fFine').classList.add('hid');
 for(const f of document.querySelectorAll('.foglio'))f.addEventListener('click',e=>{if(e.target===f)f.classList.add('hid')});
 
