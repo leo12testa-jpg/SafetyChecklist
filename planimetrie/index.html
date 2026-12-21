@@ -245,8 +245,8 @@ const vuoto=()=>({id:nuovoId(),formato:'colligo-sopralluogo-pem/1',dati:{cliente
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const IDB={
   apri(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('pem_sopralluogo',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})},
-  async put(k,v){try{const d=await this.apri();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)});return true}catch(e){return false}},
-  async get(k){try{const d=await this.apri();return await new Promise((ok,ko)=>{const r=d.transaction('img').objectStore('img').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}catch(e){return null}},
+  async put(k,v){try{const record={type:v.type,bytes:await v.arrayBuffer()};const d=await this.apri();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(record,k);t.oncomplete=ok;t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});return true}catch(e){return false}},
+  async get(k){try{const d=await this.apri();const v=await new Promise((ok,ko)=>{const r=d.transaction('img').objectStore('img').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});return v instanceof Blob?v:v?.bytes instanceof ArrayBuffer?new Blob([v.bytes],{type:v.type}):null}catch(e){return null}},
   async remove(k){try{const d=await this.apri();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');t.objectStore('img').delete(k);t.oncomplete=ok;t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});return true}catch(e){return false}}
 };
 function salvaLocale(){
