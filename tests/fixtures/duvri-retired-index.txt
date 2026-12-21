@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1e3a5f">
+  <title>Safety Checklist</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-512.png">
+  <link rel="stylesheet" href="css/style.css?v=20261211-162947">
+</head>
+<body data-auth-ready="false" data-authenticated="false" data-build="20261211-162947">
+  <div id="app">
+    <header class="app-header">
+      <div class="header-brand">
+        <img src="assets/icon-192.png" alt="" class="header-brand-icon">
+        <div class="header-brand-copy">
+          <strong>Safety Checklist</strong>
+          <span>Colligo Ingegneria</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="stato-connessione" id="stato-connessione">
+          <span class="stato-connessione-pallino" id="stato-connessione-pallino"></span>
+          <span id="stato-connessione-testo">Online</span>
+        </span>
+        <div class="utente-sessione" id="utente-sessione" hidden>
+          <span id="utente-sessione-dettaglio"></span>
+          <button type="button" class="btn-esci" id="btn-cambia-password">Password</button>
+          <button type="button" class="btn-esci btn-esci-primary" id="btn-esci">Esci</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="banner-aggiornamento" id="banner-aggiornamento" hidden>
+      <span>Nuova versione disponibile</span>
+      <button type="button" class="banner-aggiornamento-bottone" id="banner-aggiornamento-bottone">Aggiorna</button>
+    </div>
+
+    <main id="login-view" class="login-view" hidden>
+      <section class="login-brand-panel" aria-hidden="true">
+        <div class="login-brand-mark">
+          <img src="assets/icon-192.png" alt="">
+          <div><strong>Safety Checklist</strong><span>Colligo Ingegneria</span></div>
+        </div>
+        <div class="login-brand-content">
+          <span class="login-kicker">SICUREZZA • SOPRALLUOGHI • REPORT</span>
+          <h1>Controlli chiari.<br>Report pronti.<br>Lavoro sincronizzato.</h1>
+          <p>La checklist operativa interna per gestire sopralluoghi, evidenze fotografiche e PDF da qualsiasi dispositivo.</p>
+        </div>
+        <div class="login-feature-row">
+          <span>✓ Offline-first</span><span>✓ Foto sincronizzate</span><span>✓ PDF immediati</span>
+        </div>
+      </section>
+      <section class="login-card">
+        <div class="login-card-logo">
+          <img src="assets/icon-192.png" alt="">
+          <div><strong>Safety Checklist</strong><span>Accesso riservato</span></div>
+        </div>
+        <div class="login-card-heading">
+          <h2>Accedi al tuo account</h2>
+          <p>Inserisci le credenziali aziendali per continuare.</p>
+        </div>
+        <form id="login-form" autocomplete="on">
+          <label class="campo-form" for="login-username">Username
+            <input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nome.cognome" required>
+          </label>
+          <label class="campo-form" for="login-password">Password
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Inserisci la password" required>
+          </label>
+          <p id="login-messaggio" class="login-messaggio" role="status" aria-live="polite" hidden></p>
+          <button type="submit" class="btn btn-primary login-submit" id="login-submit">Accedi <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="login-security-note">Accesso consentito esclusivamente al personale autorizzato.</p>
+      </section>
+    </main>
+
+    <main id="screens" class="app-shell">
+      <aside class="app-sidebar" aria-label="Navigazione principale">
+        <nav class="side-nav">
+          <button type="button" class="side-nav-item" data-nav="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></span><span>Dashboard</span></button>
+          <div class="side-nav-module-divider" aria-hidden="true"></div>
+          <span class="side-nav-module-label">01 · SOPRALLUOGHI</span>
+          <button type="button" class="side-nav-item" data-nav="new-inspection" data-modalita="audit"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span><span>Nuovo sopralluogo</span></button>
+          <span class="side-nav-module-label">02 · RACCOLTA DATI</span>
+          <button type="button" class="side-nav-item" data-nav="new-inspection" data-modalita="dvr"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2"/><path d="M9 12h6M9 16h6"/></svg></span><span>Raccolta dati</span></button>
+          <span class="side-nav-module-label">03 · GENERATORE DOCUMENTI</span>
+          <button type="button" class="side-nav-item" data-nav="document-generation"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m11.5 12 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5z"/></svg></span><span>Generatore documenti</span></button>
+          <div class="side-nav-module-divider" aria-hidden="true"></div>
+          <span class="side-nav-module-label">ARCHIVIO</span>
+          <button type="button" class="side-nav-item" data-nav="history"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></span><span>Storico</span></button>
+          <div class="side-nav-separator" data-admin-only hidden></div>
+          <span class="side-nav-label" data-admin-only hidden>AMMINISTRAZIONE</span>
+          <button type="button" class="side-nav-item" data-nav="my-work" data-admin-only hidden><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><span>Il mio lavoro</span></button>
+          <button type="button" class="side-nav-item" data-nav="admin-users" id="btn-area-utenti" data-admin-only hidden><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M17 15a5 5 0 0 1 4 5"/></svg></span><span>Utenti</span></button>
+          <button type="button" class="side-nav-item" data-nav="settings" data-admin-only hidden><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .7 1.2-1.7 2.9-1.4-.1a7 7 0 0 1-2.2 1.3l-.6 1.2h-3.4l-.6-1.2A7 7 0 0 1 8 19l-1.4.1-1.7-2.9.7-1.2a7 7 0 0 1 0-2.6l-.7-1.2 1.7-2.9L8 8.4a7 7 0 0 1 2.2-1.3l.6-1.2h3.4l.6 1.2A7 7 0 0 1 17 8.4l1.4-.1 1.7 2.9-.7 1.2a7 7 0 0 1 0 2.6z"/></svg></span><span>Impostazioni</span></button>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="sidebar-foot-dot"></span>
+          <div><strong>Safety Checklist</strong><small>Ambiente aziendale</small></div>
+        </div>
+      </aside>
+      <div class="app-content">
+      <section id="screen-home" class="screen dashboard-screen" data-screen="home">
+        <div class="dashboard-heading">
+          <div>
+            <span class="eyebrow">AREA OPERATIVA</span>
+            <h2>Buongiorno, <span id="dashboard-utente-nome">tecnico</span></h2>
+            <p>Un unico spazio di lavoro per sopralluoghi, raccolta dati DVR e generazione documenti.</p>
+          </div>
+        </div>
+
+        <section id="dashboard-resume-panel" class="dashboard-resume-panel" hidden>
+          <div class="dashboard-resume-icon" aria-hidden="true">▶</div>
+          <div class="dashboard-resume-copy">
+            <span class="eyebrow">CONTINUA DA DOVE ERI RIMASTO</span>
+            <strong id="dashboard-resume-title">Sopralluogo in corso</strong>
+            <span id="dashboard-resume-meta"></span>
+          </div>
+          <button type="button" class="btn btn-primary dashboard-resume-button" id="dashboard-resume-button">Riprendi →</button>
+        </section>
+
+        <div class="dashboard-section-title">
+          <div><span class="eyebrow">LA TUA PIATTAFORMA</span><h3>Scegli il modulo di lavoro</h3></div>
+        </div>
+        <div class="home-actions dashboard-action-grid">
+          <button type="button" class="dashboard-action-card primary-action" data-nav="new-inspection" data-modalita="audit">
+            <span class="action-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span><span class="action-card-copy"><span class="module-card-overline">MODULO 01</span><strong>Sopralluoghi</strong><small>Avvia una nuova checklist o importa un PDF</small></span><span class="action-arrow">→</span>
+          </button>
+          <button type="button" class="dashboard-action-card primary-action dvr-action" data-nav="new-inspection" data-modalita="dvr">
+            <span class="action-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2"/><path d="M9 12h6M9 16h6"/></svg></span><span class="action-card-copy"><span class="module-card-overline">MODULO 02</span><strong>Raccolta dati</strong><small>Raccogli in sopralluogo i dati per redigere il DVR</small></span><span class="action-arrow">→</span>
+          </button>
+          <button type="button" class="dashboard-action-card primary-action document-generation-action" data-nav="document-generation" aria-label="Apri Generatore documenti">
+            <span class="action-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m11.5 12 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5z"/></svg></span><span class="action-card-copy"><span class="module-card-overline">MODULO 03</span><strong>Generatore documenti</strong><small>Avvia il modulo DUVRI e raccogli checklist, documenti e dati dell'incarico</small></span><span class="action-arrow">→</span>
+         
+          </button>
+        </div>
+        <div class="dashboard-install-utility">
+          <button type="button" class="dashboard-install-link" id="dashboard-install-card" hidden>
+            <span aria-hidden="true">↓</span>
+            <span id="dashboard-install-title">Installa l'app</span>
+            <span id="dashboard-install-copy">Aggiungila al dispositivo</span>
+          </button>
+        </div>
+
+        <div class="dashboard-mini-grid dashboard-kpi-grid" aria-label="Statistiche sopralluoghi">
+          <article class="dashboard-mini-card dashboard-kpi-card">
+            <span class="mini-card-icon mini-card-blue">▤</span>
+            <div><small>Sopralluoghi</small><strong id="dashboard-kpi-totali">—</strong><span>Totale nello storico</span></div>
+          </article>
+          <article class="dashboard-mini-card dashboard-kpi-card">
+            <span class="mini-card-icon mini-card-amber">◷</span>
+            <div><small>Da completare</small><strong id="dashboard-kpi-aperti">—</strong><span>Checklist ancora in corso</span></div>
+          </article>
+          <article class="dashboard-mini-card dashboard-kpi-card">
+            <span class="mini-card-icon mini-card-green">✓</span>
+            <div><small>Chiusi</small><strong id="dashboard-kpi-completati">—</strong><span>Completati e archiviati</span></div>
+          </article>
+          <article class="dashboard-mini-card dashboard-kpi-card">
+            <span class="mini-card-icon mini-card-violet">↗</span>
+            <div><small>Questo mese</small><strong id="dashboard-kpi-mese">—</strong><span>Sopralluoghi del mese corrente</span></div>
+          </article>
+        </div>
+
+        <section class="dashboard-recent-panel" aria-labelledby="dashboard-recent-title">
+          <div class="dashboard-section-title dashboard-recent-heading">
+            <div>
+              <span class="eyebrow">ULTIME ATTIVITÀ</span>
+              <h3 id="dashboard-recent-title">Sopralluoghi recenti</h3>
+            </div>
+            <button type="button" class="dashboard-link-button" data-nav="history">Vedi tutto →</button>
+          </div>
+          <div id="dashboard-recent-list" class="dashboard-recent-list" aria-live="polite"></div>
+          <p id="dashboard-recent-empty" class="dashboard-recent-empty" hidden>Nessun sopralluogo presente. Puoi iniziare dal pulsante “Nuovo sopralluogo”.</p>
+        </section>
+
+
+      </section>
+
+      <section id="screen-new-inspection" class="screen" data-screen="new-inspection" hidden>
+        <button type="button" class="btn-back" data-nav="home">← Indietro</button>
+        <h2 id="titolo-nuovo-sopralluogo">Nuovo sopralluogo</h2>
+
+        <form id="form-nuovo-sopralluogo">
+          <label class="campo-form" for="select-checklist">Checklist
+            <select id="select-checklist" required></select>
+          </label>
+
+          <div class="importa-pdf-blocco" id="blocco-importa-pdf">
+            <button type="button" class="btn-secondario" id="btn-importa-pdf">📄 Importa da PDF</button>
+            <input type="file" id="input-importa-pdf" accept="application/pdf" hidden>
+            <p class="placeholder-text" id="importa-pdf-esito" hidden></p>
+          </div>
+
+          <div id="dati-sopralluogo" hidden>
+            <p class="placeholder-text">Tutti i campi anagrafici sono facoltativi: si possono completare o correggere più tardi con "✏️ Modifica dati sopralluogo", durante la compilazione o dal Riepilogo.</p>
+
+            <label class="campo-form" for="input-punto-vendita"><span id="label-input-punto-vendita-testo">Punto vendita</span>
+              <input type="text" id="input-punto-vendita" list="lista-punti-vendita" autocomplete="off">
+              <datalist id="lista-punti-vendita"></datalist>
+            </label>
+
+            <label class="campo-form" for="input-indirizzo-punto-vendita"><span id="label-input-indirizzo-testo">Indirizzo punto vendita</span>
+              <input type="text" id="input-indirizzo-punto-vendita" list="lista-indirizzi" autocomplete="off">
+              <datalist id="lista-indirizzi"></datalist>
+            </label>
+
+            <label class="campo-form" for="input-numero-dipendenti">Numero di dipendenti in forza al momento del sopralluogo
+              <input type="number" id="input-numero-dipendenti" inputmode="numeric" min="0">
+            </label>
+
+            <label class="campo-form" for="input-tecnico">Tecnico 1
+              <select id="input-tecnico">
+                <option value="">Seleziona…</option>
+                <option value="__altro__">Altro (scrivi il nome)</option>
+              </select>
+            </label>
+            <label class="campo-form" for="input-tecnico-altro" id="label-input-tecnico-altro" hidden>Nome del tecnico
+              <input type="text" id="input-tecnico-altro" autocomplete="off">
+            </label>
+
+            <label class="campo-form" for="input-tecnico-2">Tecnico 2 (facoltativo)
+              <select id="input-tecnico-2">
+                <option value="">Nessun secondo tecnico</option>
+                <option value="__altro__">Altro (scrivi il nome)</option>
+              </select>
+            </label>
+            <label class="campo-form" for="input-tecnico-2-altro" id="label-input-tecnico-2-altro" hidden>Nome del secondo tecnico
+              <input type="text" id="input-tecnico-2-altro" autocomplete="off">
+            </label>
+
+            <!-- Tecnico 3/4: solo Interparking (fino a 4 tecnici), nascosti per gli altri clienti -->
+            <label class="campo-form" for="input-tecnico-3" id="label-input-tecnico-3" hidden>Tecnico 3 (facoltativo)
+              <select id="input-tecnico-3">
+                <option value="">Nessun terzo tecnico</option>
+                <option value="__altro__">Altro (scrivi il nome)</option>
+              </select>
+            </label>
+            <label class="campo-form" for="input-tecnico-3-altro" id="label-input-tecnico-3-altro" hidden>Nome del terzo tecnico
+              <input type="text" id="input-tecnico-3-altro" autocomplete="off">
+            </label>
+
+            <label class="campo-form" for="input-tecnico-4" id="label-input-tecnico-4" hidden>Tecnico 4 (facoltativo)
+              <select id="input-tecnico-4">
+                <option value="">Nessun quarto tecnico</option>
+                <option value="__altro__">Altro (scrivi il nome)</option>
+              </select>
+            </label>
+            <label class="campo-form" for="input-tecnico-4-altro" id="label-input-tecnico-4-altro" hidden>Nome del quarto tecnico
+              <input type="text" id="input-tecnico-4-altro" autocomplete="off">
+            </label>
+
+            <label class="campo-form" for="input-data-sopralluogo">Data del sopralluogo
+              <input type="date" id="input-data-sopralluogo">
+            </label>
+
+            <label class="campo-form" for="input-responsabile"><span id="label-input-responsabile-testo">Responsabile del punto vendita</span>
+              <input type="text" id="input-responsabile" list="lista-responsabili" autocomplete="off">
+              <datalist id="lista-responsabili"></datalist>
+            </label>
+
+            <label class="campo-form" for="input-area-manager">Area Manager (facoltativo)
+              <input type="text" id="input-area-manager" list="lista-area-manager" autocomplete="off">
+              <datalist id="lista-area-manager"></datalist>
+            </label>
+
+            <label class="campo-form" for="select-presenza-responsabile"><span id="label-select-presenza-responsabile-testo">Il sopralluogo è fatto alla presenza del responsabile del punto vendita?</span>
+              <select id="select-presenza-responsabile">
+                <option value="">Seleziona…</option>
+                <option value="Sì">Sì</option>
+                <option value="No">No</option>
+              </select>
+            </label>
+
+            <label class="campo-form" for="select-presenza-rls">Il sopralluogo è fatto alla presenza dell'R.L.S.?
+              <select id="select-presenza-rls">
+                <option value="">Seleziona…</option>
+                <option value="Sì">Sì</option>
+                <option value="No">No</option>
+              </select>
+            </label>
+
+            <!-- Nome RLS: solo Interparking, visibile solo quando presenza RLS = Sì -->
+            <label class="campo-form" for="input-nome-rls" id="label-input-nome-rls" hidden>Nome RLS (facoltativo)
+              <input type="text" id="input-nome-rls" autocomplete="off">
+            </label>
+
+            <button type="submit" class="btn btn-primary">INIZIA</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="screen-import-preview" class="screen" data-screen="import-preview" hidden>
+        <button type="button" class="btn-back" id="btn-annulla-import-preview">← Annulla importazione</button>
+        <h2>Anteprima importazione PDF</h2>
+        <p class="placeholder-text">Nessun sopralluogo è ancora stato creato: rivedi e correggi liberamente ogni riga, poi premi "Conferma importazione" in fondo. Se annulli qui, nulla viene salvato.</p>
+
+        <div class="import-rilevamento" id="import-rilevamento"></div>
+
+        <div class="import-riepilogo" id="import-riepilogo"></div>
+
+        <p class="banner-avviso" id="import-avviso-conversione" hidden></p>
+
+        <div class="import-righe" id="import-righe"></div>
+
+        <h3>IMMAGINI TROVATE NEL PDF</h3>
+        <p>Rimuovi le immagini che non vuoi importare. Quando la didascalia indica una domanda, la foto viene collegata automaticamente a quella domanda; puoi correggere il collegamento prima di confermare. Le foto non riconosciute restano negli allegati di Altri aspetti.</p>
+        <div class="import-immagini" id="import-immagini"></div>
+
+        <div class="import-preview-azioni">
+          <button type="button" class="btn-secondario" id="btn-annulla-import-preview-footer">Annulla</button>
+          <button type="button" class="btn btn-primary" id="btn-conferma-import">✅ Conferma importazione</button>
+        </div>
+      </section>
+
+      <section id="screen-compilazione" class="screen" data-screen="compilazione" hidden>
+        <div class="compilazione-toolbar">
+          <div class="compilazione-toolbar-actions">
+            <button type="button" class="btn-back" data-nav="home">← Home</button>
+            <button type="button" class="btn-secondario" id="btn-modifica-anagrafica-compilazione">✏️ Modifica dati sopralluogo</button>
+          </div>
+          <span class="compilazione-live-badge" title="Le modifiche degli altri operatori arrivano tramite sincronizzazione realtime">
+            <span class="compilazione-live-dot" aria-hidden="true"></span>
+            Sincronizzazione live
+          </span>
+        </div>
+
+        <p class="banner-avviso" id="compilazione-banner-import" hidden>⚠️ Dati importati da PDF: verifica ogni risposta prima di generare il nuovo report.</p>
+
+        <div class="compilazione-ricerca" id="compilazione-ricerca">
+          <label for="compilazione-ricerca-input">Cerca velocemente una domanda</label>
+          <div class="compilazione-ricerca-campo">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" id="compilazione-ricerca-input"
+                   placeholder="Es. estintori, formazione, RLS, pavimentazione…"
+                   autocomplete="off" spellcheck="false"
+                   aria-controls="compilazione-ricerca-risultati"
+                   aria-expanded="false">
+          </div>
+          <div class="compilazione-ricerca-risultati" id="compilazione-ricerca-risultati"
+               role="listbox" aria-label="Risultati ricerca domande" hidden></div>
+        </div>
+
+        <div class="compilazione-progress-card">
+          <div class="macro-gruppi-tabs" id="macro-gruppi-tabs" hidden>
+            <button type="button" class="macro-gruppo-tab" id="tab-gruppo-1" data-gruppo="0">Analisi documentale</button>
+            <button type="button" class="macro-gruppo-tab" id="tab-gruppo-2" data-gruppo="1">Ambienti di lavoro</button>
+          </div>
+
+          <div class="compilazione-progress-meta">
+            <span>Avanzamento checklist</span>
+            <p class="progress-label" id="progress-label"></p>
+          </div>
+          <div class="progress-bar" id="question-navigator" role="slider" tabindex="0"
+               aria-label="Naviga tra le domande" aria-valuemin="1">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+            <div class="progress-markers" id="progress-markers" aria-hidden="true"></div>
+            <div class="progress-thumb" id="progress-thumb" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="compilazione-question-card">
+          <span class="compilazione-question-label">DOMANDA CORRENTE</span>
+          <h2 id="compilazione-sezione"></h2>
+          <p class="domanda-testo" id="compilazione-domanda"></p>
+
+          <div class="risposte-opzioni" id="risposte-opzioni">
+            <label class="opzione-risposta"><input type="radio" name="risposta" value="C"> <span class="etichetta-risposta"></span></label>
+            <label class="opzione-risposta"><input type="radio" name="risposta" value="PC"> <span class="etichetta-risposta"></span></label>
+            <label class="opzione-risposta"><input type="radio" name="risposta" value="NC"> <span class="etichetta-risposta"></span></label>
+            <label class="opzione-risposta"><input type="radio" name="risposta" value="NA"> <span class="etichetta-risposta"></span></label>
+          </div>
+
+          <div id="raccolta-dati-controllo" hidden></div>
+
+          <div class="azioni-secondarie">
+            <button type="button" class="btn-secondario" id="btn-note" hidden>✎ Note</button>
+            <button type="button" class="btn-secondario" id="btn-foto" hidden>📷 Foto</button>
+          </div>
+
+          <div class="nota-editor" id="nota-editor" hidden>
+            <label for="nota-testo">Note della domanda</label>
+            <textarea id="nota-testo" placeholder="Scrivi qui eventuali note, date o dettagli utili…"></textarea>
+          </div>
+          <div class="foto-gestione" id="foto-domanda-lista" hidden></div>
+
+          <p class="errore-validazione" id="errore-validazione" hidden></p>
+        </div>
+
+        <div class="navigazione-domande compilazione-navigation">
+          <button type="button" class="btn" id="btn-indietro">← Indietro</button>
+          <button type="button" class="btn btn-primary" id="btn-avanti">Avanti →</button>
+        </div>
+      </section>
+
+      <section id="screen-altri-aspetti" class="screen" data-screen="altri-aspetti" hidden>
+        <button type="button" class="btn-back" data-nav="home">← Home</button>
+        <h2>Altri aspetti da evidenziare</h2>
+
+        <label class="campo-form" for="altri-aspetti-testo">Note aggiuntive (facoltativo)
+          <textarea id="altri-aspetti-testo" rows="6"></textarea>
+        </label>
+
+        <div class="azioni-secondarie">
+          <button type="button" class="btn-secondario" id="btn-altri-aspetti-foto">📷 Foto</button>
+        </div>
+        <div class="foto-gestione foto-gestione-verticale" id="altri-aspetti-foto-lista" hidden></div>
+
+        <p class="errore-validazione" id="altri-aspetti-errore" hidden></p>
+
+        <button type="button" class="btn btn-primary" id="btn-altri-aspetti-avanti">Avanti →</button>
+      </section>
+
+      <section id="screen-riepilogo" class="screen" data-screen="riepilogo" hidden>
+        <button type="button" class="btn-back" data-nav="home">← Home</button>
+        <h2 id="titolo-riepilogo">Riepilogo sopralluogo</h2>
+        <button type="button" class="btn-secondario" id="btn-modifica-anagrafica-riepilogo">✏️ Modifica dati sopralluogo</button>
+
+        <p class="banner-avviso" id="riepilogo-banner-anagrafica" hidden>✏️ I dati anagrafici sono stati modificati: rigenera il PDF per aggiornarlo.</p>
+
+        <ul class="riepilogo-conteggi" id="riepilogo-conteggi"></ul>
+
+        <div id="riepilogo-dvr" class="riepilogo-dvr" hidden>
+          <h3>Compilazione per sezione</h3>
+          <ul class="riepilogo-conteggi" id="riepilogo-dvr-sezioni"></ul>
+          <h3>Da completare</h3>
+          <p class="placeholder-text" id="riepilogo-dvr-completo" hidden>Tutte le domande principali hanno una risposta.</p>
+          <ul class="riepilogo-dvr-mancanti" id="riepilogo-dvr-mancanti"></ul>
+        </div>
+
+        <div id="riepilogo-nc-container">
+          <h3>Non Conformità rilevate</h3>
+          <ul class="riepilogo-nc-lista" id="riepilogo-nc-lista"></ul>
+        </div>
+
+        <div id="pdf-area">
+          <button type="button" class="btn btn-primary" id="btn-genera-pdf">Genera PDF</button>
+          <button type="button" class="btn" id="btn-esporta-dvr" hidden>📦 Esporta per DVR (dati + foto)</button>
+
+          <div id="pdf-esito" hidden>
+            <p class="pdf-generato">PDF generato ✔</p>
+            <button type="button" class="btn" id="btn-salva-condividi">Salva / Condividi</button>
+            <button type="button" class="btn" data-nav="home">Torna alla Home</button>
+          </div>
+        </div>
+
+        <p class="errore-validazione" id="riepilogo-errore" hidden></p>
+      </section>
+
+            <section id="screen-document-generation" class="screen dg-screen" data-screen="document-generation" hidden>
+        <button type="button" class="btn-back" data-nav="home">← Indietro</button>
+        <div class="dg-page-heading">
+          <span class="eyebrow">PRODUZIONE DOCUMENTALE</span>
+          <h2>Generazione documenti</h2>
+          <p>Carica la checklist Word compilata dal cliente e, nella seconda area, tutti i documenti ricevuti per il DUVRI. Nessun questionario aggiuntivo.</p>
+        </div>
+
+        <section class="dg-panel dg-auto-panel" aria-labelledby="dg-auto-title">
+          <div class="dg-panel-heading"><span class="dg-section-number">↥</span><div><h3 id="dg-auto-title">Carica i documenti DUVRI</h3><p>Scegli i file nelle due aree qui sotto. Al momento vengono letti sul dispositivo, senza invio automatico a servizi AI.</p></div></div>
+          <select id="dg-auto-type" aria-label="Tipo di documento: DUVRI" hidden><option value="duvri" selected>DUVRI</option></select>
+          <div class="dg-intake-areas">
+            <div class="dg-intake-area" role="group" aria-labelledby="dg-area-checklist-title">
+              <h4 id="dg-area-checklist-title">1. Checklist Word</h4>
+              <label class="dg-upload-zone dg-checklist-upload" for="dg-checklist-file"><span class="dg-upload-icon" aria-hidden="true">▤</span><strong>Seleziona la checklist compilata</strong><small>Un documento Word (.docx) restituito dal cliente.</small><input id="dg-checklist-file" type="file" accept=".docx"></label>
+              <p id="dg-checklist-file-status" class="dg-checklist-file-status" aria-live="polite">Nessuna checklist Word selezionata.</p>
+              <button type="button" class="btn" id="dg-checklist-remove" hidden>Rimuovi la checklist dall’elenco</button>
+            </div>
+            <div class="dg-intake-area" role="group" aria-labelledby="dg-area-docs-title">
+              <h4 id="dg-area-docs-title">2. Tutti gli allegati ricevuti</h4>
+              <label class="dg-upload-zone dg-drop-zone" id="dg-auto-drop" for="dg-auto-files"><span class="dg-upload-icon" aria-hidden="true">↥</span><strong>Seleziona o trascina i documenti</strong><small>PDF, fotografie, planimetrie, DVR, Word, Excel e altri allegati. Puoi caricare più file insieme o aggiungerne altri dopo.</small><input id="dg-auto-files" type="file" multiple></label>
+              <p id="dg-auto-status" class="dg-small-note" aria-live="polite">Nessun file caricato.</p>
+              <ul id="dg-auto-files-list" class="dg-auto-list dg-doc-list"></ul>
+            </div>
+          </div>
+          <div id="dg-auto-results" class="dg-auto-results" hidden>
+            <h4>Segnalazioni</h4>
+            <ul id="dg-auto-issues" class="dg-auto-list"></ul>
+            <h4>Dati estratti — da confermare sulle fonti</h4>
+            <ul id="dg-auto-fields" class="dg-auto-list"></ul>
+            <div class="dg-form-actions">
+              <button type="button" class="btn btn-primary" id="dg-auto-download">Scarica pacchetto di acquisizione (ZIP)</button>
+              <button type="button" class="btn" id="dg-auto-clear">Svuota elenco documenti</button>
+            </div>
+          </div>
+          <p class="dg-auto-gate"><strong>Generazione bozza: <span id="dg-generate-state">bloccata</span></strong></p>
+          <ul id="dg-generate-reasons" class="dg-auto-list"></ul>
+          <details class="dg-auto-template" id="dg-template-details">
+            <summary>Verifica modello (Colligo)</summary>
+            <p class="dg-small-note">Carica la copia controllata del modello (per il DUVRI: DUVRI_BASE_GENERALE_2026.docx). L’app ne verifica impronta e struttura senza modificarlo. Ogni bozza resta da revisionare da parte di un tecnico Colligo prima dell’uso ufficiale.</p>
+            <label class="dg-upload-zone" for="dg-template-file"><span class="dg-upload-icon" aria-hidden="true">▤</span><strong>Modello ufficiale (.docx)</strong><small>Il file resta sul dispositivo.</small><input id="dg-template-file" type="file" accept=".docx"></label>
+            <p id="dg-template-status" class="dg-small-note" aria-live="polite">Modello non caricato.</p>
+          </details>
+        </section>
+
+        <div class="dg-prototype-alert" role="status">
+          <strong>Questionario cliente — versione locale</strong>
+          <p>Compila direttamente i campi qui sotto e seleziona i documenti e le foto da allegare. Al termine scarica il pacchetto ZIP: contiene le risposte in JSON e i file selezionati. In questa versione tutto viene preparato sul dispositivo: non viene caricato online, non viene inviato a un provider AI e non viene generato automaticamente un DUVRI. Invia il pacchetto al referente Colligo tramite il canale concordato.</p>
+        </div>
+
+        <div class="dg-workflow-strip" aria-label="Fasi della raccolta">
+          <div class="dg-workflow-step is-current"><span>1</span><div><strong>Compila</strong><small>Dati di incarico e imprese</small></div></div>
+          <div class="dg-workflow-step"><span>2</span><div><strong>Allega</strong><small>Documenti, planimetrie e foto</small></div></div>
+          <div class="dg-workflow-step"><span>3</span><div><strong>Scarica</strong><small>Pacchetto da inviare a Colligo</small></div></div>
+        </div>
+
+        <section class="dg-panel dg-customer-instructions" aria-labelledby="dg-customer-instructions-title">
+          <div class="dg-panel-heading"><span class="dg-section-number">!</span><div><h3 id="dg-customer-instructions-title">Prima di iniziare</h3><p>Non serve avere tutte le risposte subito. Indica ciò che conosci, seleziona “Da confermare” dove previsto e allega le fonti disponibili.</p></div></div>
+          <div class="dg-customer-instructions-grid">
+            <div><strong>1. Dati corretti</strong><p>Indica ogni impresa e il relativo preposto. Non associare un nominativo all'impresa sbagliata.</p></div>
+            <div><strong>2. Evidenze utili</strong><p>Allega, se disponibili, contratto/capitolato, DVR specifico, cronoprogramma, planimetrie, procedure e foto del sito.</p></div>
+            <div><strong>3. Controllo finale</strong><p>Scarica il pacchetto ZIP e verifica che includa risposte e allegati prima di inviarlo al referente Colligo.</p></div>
+          </div>
+        </section>
+
+        <form id="dg-form" class="dg-form">
+          <section class="dg-panel">
+            <div class="dg-panel-heading"><span class="dg-section-number">00</span><div><h3>Tipo di documento e fonti</h3><p>Il motore è condiviso; ogni tipo usa la propria checklist, skill, modello e controlli specifici.</p></div></div>
+            <label class="campo-form">Tipo di documento da preparare *
+              <select name="documentType" required>
+                <option value="duvri" selected>DUVRI — primo modulo</option>
+                <option value="dvr" disabled>DVR — modulo futuro</option>
+                <option value="informativa-coin" disabled>Informativa COIN — modulo futuro</option>
+                <option value="procedura-operativa" disabled>Procedura operativa — modulo futuro</option>
+                <option value="relazione-tecnica" disabled>Relazione tecnica — modulo futuro</option>
+                <option value="altro" disabled>Altro documento — da configurare</option>
+              </select>
+            </label>
+            <p class="dg-small-note">I tipi indicati come futuri non sono ancora generabili. Per attivarne uno serviranno checklist, istruzioni di redazione, template approvato e test dedicati.</p>
+            <p class="dg-small-note">Non è obbligatorio allegare una checklist già esistente: puoi compilare il questionario direttamente in questa pagina. Gli allegati selezionati vengono inseriti nel pacchetto ZIP scaricato dal browser e non sono caricati sul server.</p>
+            <p class="dg-small-note">Checklist del committente e documentazione si caricano nelle due aree in alto: la categoria di ogni documento viene riconosciuta automaticamente e si può correggere nell’elenco.</p>
+            <div class="dg-document-status-panel">
+              <h4>Stato dei documenti da verificare</h4>
+              <p class="dg-small-note">Per ogni riga seleziona lo stato corretto. Quando un documento viene classificato in una categoria, la riga passa automaticamente a “Disponibile”: puoi sempre correggerla. “Da acquisire” e “Non applicabile” non sostituiscono una verifica tecnica.</p>
+              <div class="dg-status-grid">
+                <label class="campo-form">Contratto / capitolato
+                  <select name="documentStatusContract" data-dg-status-category="contratto-capitolato"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">DVR specifico dell’intervento
+                  <select name="documentStatusDvr" data-dg-status-category="dvr-specifico"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">Cronoprogramma
+                  <select name="documentStatusSchedule" data-dg-status-category="cronoprogrammi"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">Planimetria / layout
+                  <select name="documentStatusPlan" data-dg-status-category="planimetrie-layout"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">Documenti macchinari e attrezzature
+                  <select name="documentStatusEquipment" data-dg-status-category="mezzi-attrezzature"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">Procedure operative
+                  <select name="documentStatusProcedures" data-dg-status-category="procedure-operative"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">Emergenze e vie di esodo
+                  <select name="documentStatusEmergency" data-dg-status-category="emergenze"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">SDS / prodotti chimici
+                  <select name="documentStatusSds" data-dg-status-category="sds"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">Permessi e autorizzazioni
+                  <select name="documentStatusPermits" data-dg-status-category="permessi"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+                <label class="campo-form">Foto del sito
+                  <select name="documentStatusPhotos" data-dg-status-category="foto-sito"><option value="to_verify" selected>Da verificare</option><option value="available">Disponibile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile</option></select>
+                </label>
+              </div>
+            </div>
+            <label class="campo-form">Altre informazioni / osservazioni
+              <textarea name="notes" rows="3" maxlength="5000" placeholder="Dati da confermare, vincoli operativi, riferimenti ad altri documenti…"></textarea>
+            </label>
+            <div class="dg-local-privacy-notice" role="note"><strong>Riservatezza</strong><p>Prima di inviare il pacchetto verifica che i file siano pertinenti all'incarico e che la loro condivisione sia autorizzata. I file selezionati restano sul dispositivo fino al download del pacchetto; non vengono trasferiti al cloud da questa versione.</p></div>
+          </section>
+
+
+          <section class="dg-panel">
+            <div class="dg-panel-heading"><span class="dg-section-number">01</span><div><h3>Incarico e committente</h3><p>Dati identificativi del documento e del luogo di lavoro.</p></div></div>
+            <div class="dg-fields-grid">
+              <label class="campo-form">Titolo esatto del DUVRI (se già noto)
+                <input name="title" type="text" maxlength="180" placeholder="Se non lo conosci ancora, l'agente lo segnalerà tra i dati da confermare">
+              </label>
+              <label class="campo-form">Data da riportare sul documento (se già confermata)
+                <input name="documentDate" type="date">
+              </label>
+              <label class="campo-form">Ragione sociale del committente (se nota)
+                <input name="clientName" type="text" maxlength="180" placeholder="Può essere ricavata dalla checklist e verificata">
+              </label>
+              <label class="campo-form">Partita IVA / codice fiscale
+                <input name="clientVat" type="text" maxlength="50" placeholder="Se disponibile">
+              </label>
+              <label class="campo-form">Sede legale del committente
+                <input name="clientAddress" type="text" maxlength="240" placeholder="Indirizzo della sede legale">
+              </label>
+              <label class="campo-form">Referente del committente
+                <input name="clientContactName" type="text" maxlength="180" placeholder="Nome e cognome">
+              </label>
+              <label class="campo-form">Telefono del referente
+                <input name="clientContactPhone" type="tel" maxlength="60" placeholder="Numero di contatto">
+              </label>
+              <label class="campo-form">Email del referente
+                <input name="clientContactEmail" type="email" maxlength="180" placeholder="nome@azienda.it">
+              </label>
+              <label class="campo-form">Referente operativo presente sul sito
+                <input name="siteContactName" type="text" maxlength="180" placeholder="Se diverso dal referente del committente">
+              </label>
+              <label class="campo-form">Telefono del referente operativo
+                <input name="siteContactPhone" type="tel" maxlength="60">
+              </label>
+              <label class="campo-form">Luogo / indirizzo dell'intervento (se noto)
+                <input name="site" type="text" maxlength="240" placeholder="Sede e indirizzo, se già disponibili">
+              </label>
+              <label class="campo-form">Tipo di area *
+                <select name="siteType">
+                  <option value="unknown" selected>Da determinare dai documenti</option>
+                  <option value="internal_area">Area interna</option>
+                  <option value="construction_site_or_outdoor_area">Cantiere o area esterna</option>
+                  <option value="mixed">Area interna ed esterna</option>
+                  <option value="other">Altro / da classificare</option>
+                </select>
+              </label>
+              <label class="campo-form">Complessità preliminare
+                <select name="complexity">
+                  <option value="to_be_assessed">Da valutare sui documenti</option>
+                  <option value="simple">Semplice</option>
+                  <option value="medium">Media</option>
+                  <option value="high">Elevata</option>
+                </select>
+              </label>
+              <label class="campo-form">Data/periodo di inizio lavori
+                <input name="startDate" type="date">
+              </label>
+              <label class="campo-form">Data/periodo di fine lavori
+                <input name="endDate" type="date">
+              </label>
+            </div>
+            <label class="campo-form">Descrizione generale dell'appalto (facoltativa, se già disponibile)
+              <textarea name="workDescription" rows="4" maxlength="5000" placeholder="Può essere estratta dalla checklist; usa questo campo per integrare informazioni già note."></textarea>
+            </label>
+            <label class="campo-form">Modalità di accesso, aree, viabilità e note sul sito
+              <textarea name="accessNotes" rows="3" maxlength="4000" placeholder="Accessi, percorsi, depositi, presenza di pubblico o altre attività, aree da delimitare…"></textarea>
+            </label>
+            <div class="dg-fields-grid">
+              <label class="campo-form">Descrizione delle aree interessate
+                <textarea name="areaDescription" rows="3" maxlength="4000" placeholder="Edificio, reparto, piano, area esterna, copertura, locali tecnici, zone limitrofe…"></textarea>
+              </label>
+              <label class="campo-form">Percorsi pedonali e transito dei mezzi
+                <textarea name="vehicleRoutes" rows="3" maxlength="4000" placeholder="Accessi, ingresso dei mezzi, carico/scarico, vie di passaggio e punti di incrocio."></textarea>
+              </label>
+              <label class="campo-form">Zone di deposito dei materiali
+                <textarea name="materialStorageAreas" rows="2" maxlength="2500" placeholder="Indicare dove saranno depositati materiali, attrezzature e rifiuti."></textarea>
+              </label>
+              <label class="campo-form">Giorni e orari previsti
+                <textarea name="workDaysHours" rows="2" maxlength="2500" placeholder="Giorni, fascia oraria, turni, apertura al pubblico e possibili variazioni."></textarea>
+              </label>
+              <label class="campo-form">Presenza di lavoratori del committente o di altre imprese
+                <select name="otherWorkersPresence"><option value="unknown" selected>Da confermare</option><option value="yes">Sì</option><option value="no">No</option></select>
+              </label>
+              <label class="campo-form">Presenza di clienti, utenti o pubblico
+                <select name="publicPresence"><option value="unknown" selected>Da confermare</option><option value="yes">Sì</option><option value="no">No</option></select>
+              </label>
+              <label class="campo-form">Impianti e servizi presenti nell'area
+                <textarea name="siteSystems" rows="3" maxlength="3500" placeholder="Elettricità, gas, acqua, ventilazione, impianti antincendio, allarmi, linee di produzione o altri servizi."></textarea>
+              </label>
+              <label class="campo-form">Limitazioni o vincoli del sito
+                <textarea name="siteRestrictions" rows="3" maxlength="3500" placeholder="Aree da non occupare, fasce vietate, limiti di rumore/polveri, accessi riservati, attività da non interrompere."></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="dg-panel">
+            <div class="dg-panel-heading"><span class="dg-section-number">02</span><div><h3>Imprese appaltatrici, subappaltatrici e preposti</h3><p>Una scheda per ogni impresa coinvolta, inclusi i subappaltatori e gli eventuali lavoratori autonomi.</p></div></div>
+            <p class="dg-legal-note">Ai sensi dell'art. 26, comma 8-bis, del D.Lgs. 81/2008, introdotto dalla Legge 215/2021, il datore di lavoro appaltatore o subappaltatore deve indicare espressamente al committente il personale che svolge la funzione di preposto. Se il nominativo non è ancora disponibile, segnalalo come da comunicare: non indicare nomi presunti.</p>
+            <div id="dg-contractors" class="dg-contractors">
+              <div class="dg-contractor-card">
+                <div class="dg-contractor-card-heading"><strong class="dg-contractor-number">Impresa 1</strong><button type="button" class="dg-remove-contractor" data-dg-remove-contractor hidden>Rimuovi impresa</button></div>
+                <div class="dg-fields-grid">
+                  <label class="campo-form">Ruolo dell'impresa *
+                    <select data-field="role"><option value="contractor" selected>Impresa appaltatrice</option><option value="subcontractor">Impresa subappaltatrice</option><option value="self-employed">Lavoratore autonomo</option><option value="other">Altro soggetto</option></select>
+                  </label>
+                  <label class="campo-form">Impresa che affida il subappalto (se applicabile)
+                    <input data-field="parentCompany" type="text" maxlength="180" placeholder="Ragione sociale dell'appaltatore di riferimento">
+                  </label>
+                  <label class="campo-form">Ragione sociale *
+                    <input data-field="company" type="text" maxlength="180" placeholder="Nome completo dell'impresa">
+                  </label>
+                  <label class="campo-form">Partita IVA / codice fiscale
+                    <input data-field="vatOrTaxId" type="text" maxlength="50">
+                  </label>
+                  <label class="campo-form">Referente dell'impresa
+                    <input data-field="contactName" type="text" maxlength="180" placeholder="Nome e cognome">
+                  </label>
+                  <label class="campo-form">Telefono del referente
+                    <input data-field="contactPhone" type="tel" maxlength="60">
+                  </label>
+                  <label class="campo-form">Email del referente
+                    <input data-field="contactEmail" type="email" maxlength="180">
+                  </label>
+                  <label class="campo-form">Numero indicativo di addetti presenti
+                    <input data-field="workerCount" type="number" min="0" max="10000" step="1" inputmode="numeric">
+                  </label>
+                  <label class="campo-form">Nominativo del preposto
+                    <input data-field="preposto" type="text" maxlength="180" placeholder="Da confermare se non disponibile">
+                  </label>
+                  <label class="campo-form">Mansione / area di competenza del preposto
+                    <input data-field="prepostoRole" type="text" maxlength="240" placeholder="Ruolo e ambito di sorveglianza">
+                  </label>
+                  <label class="campo-form">Stato del nominativo del preposto
+                    <select data-field="prepostoStatus"><option value="to_be_confirmed" selected>Da confermare / comunicare</option><option value="confirmed">Nominativo confermato</option></select>
+                  </label>
+                  <label class="campo-form">Attrezzature, mezzi e proprietà
+                    <textarea data-field="equipment" rows="2" maxlength="3000" placeholder="Descrizione — azienda utilizzatrice — proprietario — uso previsto — area/locale"></textarea>
+                  </label>
+                </div>
+                <label class="campo-form">Attività e fasi eseguite da questa impresa *
+                  <textarea data-field="scope" rows="3" maxlength="4000" placeholder="Descrivere attività, sequenza delle fasi e tempi; dettagli ulteriori nel cronoprogramma."></textarea>
+                </label>
+                <label class="campo-form">DPI previsti e fonte dell'informazione
+                  <textarea data-field="ppe" rows="2" maxlength="3000" placeholder="Riportare quanto dichiarato o indicato nei documenti; non inventare DPI mancanti."></textarea>
+                </label>
+              </div>
+            </div>
+            <button type="button" class="btn dg-add-contractor" id="dg-add-contractor">＋ Aggiungi impresa / subappaltatore</button>
+          </section>
+
+          <section class="dg-panel">
+            <div class="dg-panel-heading"><span class="dg-section-number">03</span><div><h3>Moduli di approfondimento</h3><p>Seleziona gli aspetti che potrebbero essere pertinenti: serviranno ad attivare domande dedicate nella versione completa.</p></div></div>
+            <div class="dg-module-grid">
+              <label class="dg-module-option"><input type="checkbox" name="modules" value="work-at-height"><span><strong>Lavori in quota</strong><small>Accessi, protezioni e aree sottostanti</small></span></label>
+              <label class="dg-module-option"><input type="checkbox" name="modules" value="confined-space"><span><strong>Spazi confinati</strong><small>Procedure, permessi, monitoraggio e recupero</small></span></label>
+              <label class="dg-module-option"><input type="checkbox" name="modules" value="electrical"><span><strong>Impianti / energia elettrica</strong><small>Isolamenti, autorizzazioni e ripristino</small></span></label>
+              <label class="dg-module-option"><input type="checkbox" name="modules" value="chemicals"><span><strong>Prodotti chimici</strong><small>Prodotti, SDS e possibile esposizione</small></span></label>
+              <label class="dg-module-option"><input type="checkbox" name="modules" value="lifting-machinery"><span><strong>Mezzi e sollevamenti</strong><small>Manovre, percorsi e zone d'esclusione</small></span></label>
+              <label class="dg-module-option"><input type="checkbox" name="modules" value="hot-work-noise-dust"><span><strong>Lavori a caldo, rumore, polveri</strong><small>Emissioni, separazioni e permessi</small></span></label>
+              <label class="dg-module-option"><input type="checkbox" name="modules" value="excavation"><span><strong>Scavi / sottoservizi</strong><small>Planimetrie, autorizzazioni e viabilità</small></span></label>
+              <label class="dg-module-option"><input type="checkbox" name="modules" value="occupied-public-areas"><span><strong>Aree occupate / pubblico</strong><small>Clienti, lavoratori e percorsi condivisi</small></span></label>
+            </div>
+          </section>
+
+          <section class="dg-panel">
+            <div class="dg-panel-heading"><span class="dg-section-number">04</span><div><h3>Fasi di lavoro e interferenze</h3><p>Descrivi cosa farà ogni impresa, quando lo farà e cosa potrebbe avvenire nello stesso momento nelle aree condivise.</p></div></div>
+            <label class="campo-form">Fasi e cronoprogramma delle lavorazioni
+              <textarea name="workSchedule" rows="4" maxlength="6000" placeholder="Per ogni fase: attività, impresa, area, data/periodo, orario, durata, sequenza e dipendenze. Se esiste un cronoprogramma allegalo tra i documenti."></textarea>
+            </label>
+            <label class="campo-form">Attività simultanee o interferenti con quelle del committente e di altre imprese
+              <textarea name="overlappingActivities" rows="4" maxlength="5000" placeholder="Lavori contemporanei nello stesso locale/area, transito di persone e mezzi, carico/scarico, manutenzioni o attività ordinarie che proseguono."></textarea>
+            </label>
+            <div class="dg-fields-grid">
+              <label class="campo-form">Delimitazione e segnalazione dell'area di lavoro
+                <textarea name="workAreaSegregation" rows="3" maxlength="3500" placeholder="Barriere, cartelli, percorsi alternativi, controllo accessi e protezione delle aree sottostanti."></textarea>
+              </label>
+              <label class="campo-form">Impianti o servizi da interrompere / isolare
+                <textarea name="systemInterruptions" rows="3" maxlength="3500" placeholder="Indicare cosa potrebbe essere disattivato, chi autorizza l'intervento e chi dispone la riattivazione. Non presumere che un impianto sia fuori tensione."></textarea>
+              </label>
+              <label class="campo-form">Consegne, carico/scarico e movimentazione
+                <textarea name="deliveriesAndTraffic" rows="3" maxlength="3500" placeholder="Orari, mezzi, aree di manovra, separazione da pedoni e pubblico, responsabili delle operazioni."></textarea>
+              </label>
+              <label class="campo-form">Vincoli operativi e coordinamento richiesto
+                <textarea name="coordinationNotes" rows="3" maxlength="3500" placeholder="Attività da mantenere operative, riunioni di coordinamento, autorizzazioni e modalità per segnalare cambi di programma."></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="dg-panel">
+            <div class="dg-panel-heading"><span class="dg-section-number">05</span><div><h3>Accesso in quota, coperture ed emergenze</h3><p>Compila i campi pertinenti. Se un dato non è noto, scrivi “da confermare” o lascia lo stato su “Da confermare”.</p></div></div>
+            <label class="campo-form">Sono previsti lavori in quota o accessi alla copertura?
+              <select name="roofWork"><option value="unknown" selected>Da confermare</option><option value="yes">Sì</option><option value="no">No</option></select>
+            </label>
+            <div class="dg-fields-grid">
+              <label class="campo-form">Modalità di accesso alla copertura
+                <input name="roofAccessMethod" type="text" maxlength="1200" placeholder="Scala fissa/retrattile, scala a pioli, piattaforma, accesso interno o altro, se confermato">
+              </label>
+              <label class="campo-form">Punto e modalità di sbarco sulla copertura
+                <input name="roofLandingPoint" type="text" maxlength="1500" placeholder="Punto preciso, dislivelli, botola, lucernario e percorso dalla zona di sbarco">
+              </label>
+              <label class="campo-form">DPC, linee vita e altre protezioni presenti
+                <textarea name="roofProtections" rows="3" maxlength="3000" placeholder="Parapetti, reti, linee vita, ancoraggi e relativa documentazione. Indicare solo elementi effettivamente verificati o documentati."></textarea>
+              </label>
+              <label class="campo-form">Area sottostante e rischio caduta materiali
+                <textarea name="roofLowerArea" rows="3" maxlength="2500" placeholder="Locali o percorsi sottostanti, passaggio di persone, interdizione e protezioni da predisporre."></textarea>
+              </label>
+              <label class="campo-form">Recupero ed emergenza per lavori in quota
+                <textarea name="roofRescuePlan" rows="3" maxlength="3000" placeholder="Procedura e organizzazione di recupero, referenti e attrezzature previste, se pertinenti e documentate."></textarea>
+              </label>
+              <label class="campo-form">Punto di raccolta / istruzioni di emergenza del sito
+                <input name="assemblyPoint" type="text" maxlength="1000" placeholder="Indicare il punto di raccolta noto o da confermare">
+              </label>
+              <label class="campo-form">Contatti per emergenza e primo soccorso
+                <textarea name="emergencyContacts" rows="2" maxlength="2000" placeholder="Referenti del sito, numeri interni e modalità di attivazione, se noti"></textarea>
+              </label>
+              <label class="campo-form">Stato del piano / delle istruzioni di emergenza
+                <select name="emergencyPlanStatus"><option value="unknown" selected>Da confermare</option><option value="received">Ricevuto / consultabile</option><option value="to_acquire">Da acquisire</option><option value="not_applicable">Non applicabile (da motivare)</option></select>
+              </label>
+              <label class="campo-form">Le attività possono interessare vie di esodo, allarmi o impianti antincendio?
+                <select name="emergencyRoutesAffected"><option value="unknown" selected>Da confermare</option><option value="yes">Sì</option><option value="no">No</option></select>
+              </label>
+              <label class="campo-form">Permessi, autorizzazioni o procedure da concordare
+                <textarea name="requiredPermits" rows="3" maxlength="3000" placeholder="Permesso di lavoro, lavori a caldo, ingresso in area tecnica, isolamento impianti, accesso in copertura o altro, se pertinente."></textarea>
+              </label>
+            </div>
+          </section>
+
+          <div class="dg-form-actions">
+            <button type="button" class="btn" id="dg-reset">Azzera scheda</button>
+            <button type="submit" class="btn btn-primary">Prepara checklist compilata →</button>
+          </div>
+        </form>
+
+        <section class="dg-panel dg-result-panel" id="dg-result" hidden aria-live="polite">
+          <div class="dg-result-heading"><span class="dg-result-icon" aria-hidden="true">✓</span><div><h3 id="dg-result-title">Scheda dati pronta</h3><p id="dg-result-summary"></p></div></div>
+          <div class="dg-next-step-notice"><strong>Da ricordare</strong><p>Il JSON contiene i dati inseriti e i metadati degli allegati; il pacchetto ZIP comprende anche i file selezionati. Il pacchetto è preparato localmente e non equivale a un DUVRI, né a una verifica tecnica di completezza.</p></div>
+          <h4>Verifiche preliminari da completare</h4>
+          <ul id="dg-missing-list" class="dg-missing-list"></ul>
+          <div class="dg-form-actions dg-result-actions">
+            <button type="button" class="btn" id="dg-download-json">Esporta solo JSON</button>
+            <button type="button" class="btn btn-primary" id="dg-download-package">Scarica pacchetto ZIP (scheda + allegati)</button>
+          </div>
+        </section>
+
+        <section class="dg-panel dg-queue-panel">
+          <div class="dg-panel-heading"><span class="dg-section-number">↗</span><div><h3>Elaborazioni documentali</h3><p>Riapri questa schermata da PC o telefono per consultare lo stato dei lavori salvati nel cloud.</p></div></div>
+          <div id="dg-org-usage-summary" class="dg-usage-summary dg-org-usage-summary" hidden aria-live="polite"></div>
+          <div id="dg-cloud-status" class="dg-cloud-status" role="status" aria-live="polite">Backend cloud non attivo: le schede vengono preparate soltanto in locale.</div>
+          <div class="dg-queue-toolbar">
+            <button type="button" class="btn" id="dg-refresh-jobs">Aggiorna elaborazioni</button>
+          </div>
+          <div id="dg-queue-list" class="dg-queue-list">
+            <div class="dg-queue-empty"><span aria-hidden="true">☷</span><strong>Nessun collegamento cloud attivo</strong><p>Quando backend e worker saranno configurati, qui compariranno i lavori, gli agenti, le bozze e le azioni di revisione.</p></div>
+          </div>
+        </section>
+
+        <template id="dg-contractor-template">
+          <div class="dg-contractor-card">
+            <div class="dg-contractor-card-heading"><strong class="dg-contractor-number">Impresa</strong><button type="button" class="dg-remove-contractor" data-dg-remove-contractor>Rimuovi impresa</button></div>
+            <div class="dg-fields-grid">
+              <label class="campo-form">Ruolo dell'impresa *
+                    <select data-field="role"><option value="contractor" selected>Impresa appaltatrice</option><option value="subcontractor">Impresa subappaltatrice</option><option value="self-employed">Lavoratore autonomo</option><option value="other">Altro soggetto</option></select>
+                  </label>
+                  <label class="campo-form">Impresa che affida il subappalto (se applicabile)
+                    <input data-field="parentCompany" type="text" maxlength="180" placeholder="Ragione sociale dell'appaltatore di riferimento">
+                  </label>
+                  <label class="campo-form">Ragione sociale *
+                    <input data-field="company" type="text" maxlength="180" placeholder="Nome completo dell'impresa">
+                  </label>
+                  <label class="campo-form">Partita IVA / codice fiscale
+                    <input data-field="vatOrTaxId" type="text" maxlength="50">
+                  </label>
+                  <label class="campo-form">Referente dell'impresa
+                    <input data-field="contactName" type="text" maxlength="180" placeholder="Nome e cognome">
+                  </label>
+                  <label class="campo-form">Telefono del referente
+                    <input data-field="contactPhone" type="tel" maxlength="60">
+                  </label>
+                  <label class="campo-form">Email del referente
+                    <input data-field="contactEmail" type="email" maxlength="180">
+                  </label>
+                  <label class="campo-form">Numero indicativo di addetti presenti
+                    <input data-field="workerCount" type="number" min="0" max="10000" step="1" inputmode="numeric">
+                  </label>
+              <label class="campo-form">Nominativo del preposto
+                <input data-field="preposto" type="text" maxlength="180" placeholder="Da confermare se non disponibile">
+              </label>
+              <label class="campo-form">Mansione / area di competenza del preposto
+                    <input data-field="prepostoRole" type="text" maxlength="240" placeholder="Ruolo e ambito di sorveglianza">
+                  </label>
+                  <label class="campo-form">Stato del nominativo del preposto
+                    <select data-field="prepostoStatus"><option value="to_be_confirmed" selected>Da confermare / comunicare</option><option value="confirmed">Nominativo confermato</option></select>
+                  </label>
+              <label class="campo-form">Attrezzature, mezzi e proprietà
+                <textarea data-field="equipment" rows="2" maxlength="3000" placeholder="Descrizione — azienda utilizzatrice — proprietario — uso previsto — area/locale"></textarea>
+              </label>
+            </div>
+            <label class="campo-form">Attività e fasi eseguite da questa impresa *
+              <textarea data-field="scope" rows="3" maxlength="4000" placeholder="Descrivere attività, sequenza delle fasi e tempi; dettagli ulteriori nel cronoprogramma."></textarea>
+            </label>
+            <label class="campo-form">DPI previsti e fonte dell'informazione
+              <textarea data-field="ppe" rows="2" maxlength="3000" placeholder="Riportare quanto dichiarato o indicato nei documenti; non inventare DPI mancanti."></textarea>
+            </label>
+          </div>
+        </template>
+      </section>
+
+<section id="screen-history" class="screen" data-screen="history" hidden>
+        <button type="button" class="btn-back" data-nav="home">← Indietro</button>
+        <h2>Storico</h2>
+
+        <button type="button" class="btn-secondario storico-vai-cestino" id="storico-vai-cestino" data-nav="trash">🗑️ Cestino (0)</button>
+
+        <div class="storico-tabs" role="tablist" aria-label="Tipo di attività">
+          <button type="button" class="storico-tab is-active" id="storico-tab-audit" role="tab" aria-selected="true" data-categoria="audit">Sopralluoghi</button>
+          <button type="button" class="storico-tab" id="storico-tab-dvr" role="tab" aria-selected="false" data-categoria="dvr">Raccolte DVR</button>
+        </div>
+
+        <div class="storico-filtri">
+          <label class="storico-filtro-campo">Cliente
+            <select class="storico-filtro-cliente" id="storico-filtro-cliente">
+              <option value="">Tutti i clienti</option>
+              <option value="__altro__">Altro</option>
+            </select>
+          </label>
+          <label class="storico-filtro-campo">Checklist
+            <select class="storico-filtro-checklist" id="storico-filtro-checklist">
+              <option value="">Tutte le checklist</option>
+            </select>
+          </label>
+          <label class="storico-filtro-campo">Stato
+            <select class="storico-filtro-stato-chiusura" id="storico-filtro-stato-chiusura">
+              <option value="">Tutti gli stati</option>
+              <option value="aperto">Da completare</option>
+              <option value="chiuso">Chiuse</option>
+            </select>
+          </label>
+          <label class="storico-filtro-campo">Tecnico
+            <select class="storico-filtro-tecnico" id="storico-filtro-tecnico">
+              <option value="">Tutti i tecnici</option>
+            </select>
+          </label>
+          <label class="storico-filtro-campo">Dal
+            <input type="date" id="storico-data-da">
+          </label>
+          <label class="storico-filtro-campo">Al
+            <input type="date" id="storico-data-a">
+          </label>
+          <label class="storico-filtro-campo">Ordina
+            <select id="storico-ordinamento">
+              <option value="data-desc">Più recenti</option>
+              <option value="data-asc">Più vecchi</option>
+              <option value="aggiornato-desc">Ultima modifica</option>
+            </select>
+          </label>
+          <label class="storico-filtro-campo storico-filtro-ricerca">Ricerca
+            <input type="search" class="storico-ricerca" id="storico-ricerca" placeholder="Sede, indirizzo, tecnico…" autocomplete="off">
+          </label>
+          <div class="storico-filtri-footer">
+            <span id="storico-risultati-contatore" class="storico-risultati-contatore">0 risultati</span>
+            <button type="button" class="storico-reset-filtri" id="storico-reset-filtri">Azzera filtri</button>
+          </div>
+        </div>
+
+        <div class="storico-selezione-barra">
+          <label class="storico-seleziona-tutti">
+            <input type="checkbox" id="storico-seleziona-tutti">
+            Seleziona tutti
+          </label>
+          <button type="button" class="btn-secondario" id="storico-scarica-selezionati" hidden>Scarica selezionati</button>
+        </div>
+
+        <ul class="storico-lista" id="storico-lista"></ul>
+        <p class="placeholder-text" id="storico-vuoto" hidden>Nessun sopralluogo salvato.</p>
+        <p class="placeholder-text" id="storico-nessun-risultato" hidden>Nessun sopralluogo corrisponde ai filtri.</p>
+      </section>
+
+      <section id="screen-trash" class="screen" data-screen="trash" hidden>
+        <button type="button" class="btn-back" data-nav="history">← Storico</button>
+        <h2>Cestino</h2>
+        <p class="placeholder-text">I sopralluoghi eliminati restano qui per 30 giorni, poi vengono rimossi definitivamente in automatico.</p>
+
+        <ul class="storico-lista" id="cestino-lista"></ul>
+        <p class="placeholder-text" id="cestino-vuoto" hidden>Il cestino è vuoto.</p>
+      </section>
+
+      <section id="screen-my-work" class="screen" data-screen="my-work" data-admin-only hidden>
+        <button type="button" class="btn-back" data-nav="home">← Home</button>
+        <h2>Il mio lavoro</h2>
+        <div class="filtri-mio-lavoro" role="group" aria-label="Filtra il mio lavoro">
+          <button type="button" data-my-work-filter="all" aria-pressed="true">Tutti</button>
+          <button type="button" data-my-work-filter="created">Creati da me</button>
+          <button type="button" data-my-work-filter="modified">Modificati da me</button>
+          <button type="button" data-my-work-filter="completed">Completati</button>
+        </div>
+        <ul id="lista-mio-lavoro" class="storico-lista"></ul>
+        <p id="mio-lavoro-vuoto" class="placeholder-text" hidden>Nessun sopralluogo per questo filtro.</p>
+      </section>
+
+      <section id="screen-admin-users" class="screen" data-screen="admin-users" data-admin-only hidden>
+        <button type="button" class="btn-back" data-nav="home">← Home</button>
+        <div class="admin-users-heading">
+          <div>
+            <span class="eyebrow">AMMINISTRAZIONE</span>
+            <h2>Utenti</h2>
+            <p class="placeholder-text">Gestisci gli accessi alla Safety Checklist.</p>
+          </div>
+          <button type="button" class="btn btn-primary admin-users-new" id="admin-nuovo-utente">＋ Nuovo utente</button>
+        </div>
+
+        <div class="admin-users-stats" aria-label="Riepilogo utenti">
+          <article><small>Totali</small><strong id="admin-stat-totali">—</strong></article>
+          <article><small>Attivi</small><strong id="admin-stat-attivi">—</strong></article>
+          <article><small>Disattivati</small><strong id="admin-stat-disattivati">—</strong></article>
+          <article><small>Admin</small><strong id="admin-stat-admin">—</strong></article>
+        </div>
+
+        <div class="admin-users-toolbar">
+          <label class="admin-users-search">Cerca utente
+            <input type="search" id="admin-user-search" placeholder="Nome, cognome o username…" autocomplete="off">
+          </label>
+          <span id="admin-users-count" class="admin-users-count"></span>
+        </div>
+        <form id="admin-user-form" hidden>
+          <label class="campo-form" for="admin-nome">Nome<input id="admin-nome" required maxlength="80"></label>
+          <label class="campo-form" for="admin-cognome">Cognome<input id="admin-cognome" required maxlength="80"></label>
+          <label class="campo-form" for="admin-username">Username<input id="admin-username" required maxlength="40" autocapitalize="none"></label>
+          <label class="campo-form" for="admin-ruolo">Ruolo<select id="admin-ruolo"><option value="tecnico">Tecnico</option><option value="admin">Admin</option></select></label>
+          <label class="campo-form" for="admin-password">Password iniziale<input id="admin-password" type="password" autocomplete="new-password" minlength="12" required></label>
+          <p class="placeholder-text">La password iniziale serve solo per il primo accesso e non viene salvata nell'app. Il tecnico può cambiarla dal pulsante PASSWORD in alto.</p>
+          <button type="submit" class="btn btn-primary">Crea account</button>
+          <button type="button" class="btn" id="admin-annulla-utente">Annulla</button>
+        </form>
+        <p id="admin-user-message" class="login-messaggio" role="status" aria-live="polite" hidden></p>
+        <div class="tabella-utenti-scroll"><table class="tabella-utenti"><thead><tr><th>Nome</th><th>Cognome</th><th>Username</th><th>Ruolo</th><th>Stato</th><th>Ultimo accesso</th><th>Azioni</th></tr></thead><tbody id="admin-utenti-body"></tbody></table></div>
+      </section>
+
+      <section id="screen-settings" class="screen" data-screen="settings" data-admin-only hidden>
+        <button type="button" class="btn-back" data-nav="home">← Indietro</button>
+        <h2>Impostazioni</h2>
+
+        <p class="placeholder-text">I loghi (Colligo Ingegneria, Coin, Interparking) sono fissi e inclusi nell'app.</p>
+
+        <h3>Checklist disponibili</h3>
+        <ul class="lista-checklist" id="lista-checklist-disponibili"></ul>
+
+        <p class="versione-app" id="versione-app"></p>
+      </section>
+          </div>
+    </main>
+
+
+    <dialog id="dialog-cambia-password" class="dialog-duplica">
+      <form id="form-cambia-password">
+        <h3>Cambia password</h3>
+        <label class="campo-form" for="password-attuale">Password attuale
+          <input id="password-attuale" type="password" autocomplete="current-password" required>
+        </label>
+        <label class="campo-form" for="password-nuova">Nuova password
+          <input id="password-nuova" type="password" autocomplete="new-password" minlength="12" required>
+        </label>
+        <label class="campo-form" for="password-conferma">Conferma nuova password
+          <input id="password-conferma" type="password" autocomplete="new-password" minlength="12" required>
+        </label>
+        <p id="password-messaggio" class="login-messaggio" role="status" aria-live="polite" hidden></p>
+        <div class="dialog-actions">
+          <button type="submit" class="btn btn-primary">Salva password</button>
+          <button type="button" class="btn" id="annulla-cambia-password">Annulla</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialog-duplica" class="dialog-duplica">
+      <form id="form-duplica">
+        <h3>Duplica sopralluogo</h3>
+        <p class="placeholder-text">Checklist e risposte già date vengono copiate (senza foto); questo sopralluogo parte "in corso". Aggiorna i campi se serve prima di continuare.</p>
+
+        <label class="campo-form" for="duplica-punto-vendita"><span id="label-duplica-punto-vendita-testo">Punto vendita</span>
+          <input type="text" id="duplica-punto-vendita" required>
+        </label>
+
+        <label class="campo-form" for="duplica-indirizzo"><span id="label-duplica-indirizzo-testo">Indirizzo punto vendita</span>
+          <input type="text" id="duplica-indirizzo" required>
+        </label>
+
+          <label class="campo-form" for="duplica-tecnico">Tecnico 1
+          <select id="duplica-tecnico" required>
+            <option value="">Seleziona…</option>
+            <option value="__altro__">Altro (scrivi il nome)</option>
+          </select>
+          </label>
+          <label class="campo-form" for="duplica-tecnico-altro" id="label-duplica-tecnico-altro" hidden>Nome del tecnico
+            <input type="text" id="duplica-tecnico-altro" autocomplete="off" required>
+          </label>
+
+        <label class="campo-form" for="duplica-tecnico-2">Tecnico 2 (facoltativo)
+          <select id="duplica-tecnico-2">
+            <option value="">Nessun secondo tecnico</option>
+            <option value="__altro__">Altro (scrivi il nome)</option>
+          </select>
+        </label>
+        <label class="campo-form" for="duplica-tecnico-2-altro" id="label-duplica-tecnico-2-altro" hidden>Nome del secondo tecnico
+          <input type="text" id="duplica-tecnico-2-altro" autocomplete="off">
+        </label>
+
+        <label class="campo-form" for="duplica-data">Data del sopralluogo
+          <input type="date" id="duplica-data" required>
+        </label>
+
+        <div class="dialog-duplica-azioni">
+          <button type="button" class="btn" id="btn-duplica-annulla">Annulla</button>
+          <button type="submit" class="btn btn-primary">Duplica e apri compilazione</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialog-anagrafica" class="dialog-duplica">
+      <form id="form-anagrafica">
+        <h3>Modifica dati sopralluogo</h3>
+        <p class="placeholder-text">Tutti i campi sono facoltativi. Checklist e risposte già date non cambiano.</p>
+
+        <label class="campo-form" for="anagrafica-punto-vendita"><span id="label-anagrafica-punto-vendita-testo">Punto vendita</span>
+          <input type="text" id="anagrafica-punto-vendita" list="anagrafica-lista-punti-vendita" autocomplete="off">
+          <datalist id="anagrafica-lista-punti-vendita"></datalist>
+        </label>
+
+        <label class="campo-form" for="anagrafica-indirizzo"><span id="label-anagrafica-indirizzo-testo">Indirizzo punto vendita</span>
+          <input type="text" id="anagrafica-indirizzo" list="anagrafica-lista-indirizzi" autocomplete="off">
+          <datalist id="anagrafica-lista-indirizzi"></datalist>
+        </label>
+
+        <label class="campo-form" for="anagrafica-numero-dipendenti">Numero di dipendenti in forza al momento del sopralluogo
+          <input type="number" id="anagrafica-numero-dipendenti" inputmode="numeric" min="0">
+        </label>
+
+        <label class="campo-form" for="anagrafica-tecnico">Tecnico 1
+          <select id="anagrafica-tecnico">
+            <option value="">Seleziona…</option>
+            <option value="__altro__">Altro (scrivi il nome)</option>
+          </select>
+        </label>
+        <label class="campo-form" for="anagrafica-tecnico-altro" id="label-anagrafica-tecnico-altro" hidden>Nome del tecnico
+          <input type="text" id="anagrafica-tecnico-altro" autocomplete="off">
+        </label>
+
+        <label class="campo-form" for="anagrafica-tecnico-2">Tecnico 2 (facoltativo)
+          <select id="anagrafica-tecnico-2">
+            <option value="">Nessun secondo tecnico</option>
+            <option value="__altro__">Altro (scrivi il nome)</option>
+          </select>
+        </label>
+        <label class="campo-form" for="anagrafica-tecnico-2-altro" id="label-anagrafica-tecnico-2-altro" hidden>Nome del secondo tecnico
+          <input type="text" id="anagrafica-tecnico-2-altro" autocomplete="off">
+        </label>
+
+        <!-- Tecnico 3/4: solo Interparking (fino a 4 tecnici), nascosti per gli altri clienti -->
+        <label class="campo-form" for="anagrafica-tecnico-3" id="label-anagrafica-tecnico-3" hidden>Tecnico 3 (facoltativo)
+          <select id="anagrafica-tecnico-3">
+            <option value="">Nessun terzo tecnico</option>
+            <option value="__altro__">Altro (scrivi il nome)</option>
+          </select>
+        </label>
+        <label class="campo-form" for="anagrafica-tecnico-3-altro" id="label-anagrafica-tecnico-3-altro" hidden>Nome del terzo tecnico
+          <input type="text" id="anagrafica-tecnico-3-altro" autocomplete="off">
+        </label>
+
+        <label class="campo-form" for="anagrafica-tecnico-4" id="label-anagrafica-tecnico-4" hidden>Tecnico 4 (facoltativo)
+          <select id="anagrafica-tecnico-4">
+            <option value="">Nessun quarto tecnico</option>
+            <option value="__altro__">Altro (scrivi il nome)</option>
+          </select>
+        </label>
+        <label class="campo-form" for="anagrafica-tecnico-4-altro" id="label-anagrafica-tecnico-4-altro" hidden>Nome del quarto tecnico
+          <input type="text" id="anagrafica-tecnico-4-altro" autocomplete="off">
+        </label>
+
+        <label class="campo-form" for="anagrafica-data">Data del sopralluogo
+          <input type="date" id="anagrafica-data">
+        </label>
+
+        <label class="campo-form" for="anagrafica-responsabile"><span id="label-anagrafica-responsabile-testo">Responsabile del punto vendita</span>
+          <input type="text" id="anagrafica-responsabile" list="anagrafica-lista-responsabili" autocomplete="off">
+          <datalist id="anagrafica-lista-responsabili"></datalist>
+        </label>
+
+        <label class="campo-form" for="anagrafica-area-manager">Area Manager (facoltativo)
+          <input type="text" id="anagrafica-area-manager" list="anagrafica-lista-area-manager" autocomplete="off">
+          <datalist id="anagrafica-lista-area-manager"></datalist>
+        </label>
+
+        <label class="campo-form" for="anagrafica-presenza-responsabile"><span id="label-anagrafica-presenza-responsabile-testo">Il sopralluogo è fatto alla presenza del responsabile del punto vendita?</span>
+          <select id="anagrafica-presenza-responsabile">
+            <option value="">Seleziona…</option>
+            <option value="Sì">Sì</option>
+            <option value="No">No</option>
+          </select>
+        </label>
+
+        <label class="campo-form" for="anagrafica-presenza-rls">Il sopralluogo è fatto alla presenza dell'R.L.S.?
+          <select id="anagrafica-presenza-rls">
+            <option value="">Seleziona…</option>
+            <option value="Sì">Sì</option>
+            <option value="No">No</option>
+          </select>
+        </label>
+
+        <!-- Nome RLS: solo Interparking, visibile solo quando presenza RLS = Sì -->
+        <label class="campo-form" for="anagrafica-nome-rls" id="label-anagrafica-nome-rls" hidden>Nome RLS (facoltativo)
+          <input type="text" id="anagrafica-nome-rls" autocomplete="off">
+        </label>
+
+        <div class="dialog-duplica-azioni">
+          <button type="button" class="btn" id="btn-anagrafica-annulla">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+
+  <script>
+    // Compatibilità con Safari/iOS/WebView meno recenti. Questi polyfill vengono caricati PRIMA
+    // di tutte le librerie (PDF.js incluso), così un dispositivo legacy non può fermarsi con
+    // errori del tipo ".flatMap/.flat/.reduce is not a function". Sono non-enumerabili per non
+    // interferire con le librerie che iterano gli Array con for...in.
+    if (!Array.prototype.reduce) {
+      Object.defineProperty(Array.prototype, 'reduce', {
+        configurable: true,
+        writable: true,
+        value: function(callback) {
+          if (this == null) throw new TypeError('Array.prototype.reduce called on null or undefined');
+          if (typeof callback !== 'function') throw new TypeError('reduce callback must be a function');
+          var object = Object(this);
+          var length = object.length >>> 0;
+          var index = 0;
+          var accumulator;
+          if (arguments.length > 1) accumulator = arguments[1];
+          else {
+            while (index < length && !(index in object)) index += 1;
+            if (index >= length) throw new TypeError('Reduce of empty array with no initial value');
+            accumulator = object[index++];
+          }
+          while (index < length) {
+            if (index in object) accumulator = callback(accumulator, object[index], index, object);
+            index += 1;
+          }
+          return accumulator;
+        }
+      });
+    }
+    if (!Array.prototype.flat) {
+      Object.defineProperty(Array.prototype, 'flat', {
+        configurable: true,
+        writable: true,
+        value: function(depth) {
+          var source = Object(this);
+          var maxDepth = depth === undefined ? 1 : Number(depth) || 0;
+          var result = [];
+          function append(array, currentDepth) {
+            for (var i = 0; i < array.length; i += 1) {
+              if (!(i in array)) continue;
+              var value = array[i];
+              if (Array.isArray(value) && currentDepth > 0) append(value, currentDepth - 1);
+              else result.push(value);
+            }
+          }
+          append(source, maxDepth);
+          return result;
+        }
+      });
+    }
+    if (!Array.prototype.flatMap) {
+      Object.defineProperty(Array.prototype, 'flatMap', {
+        configurable: true,
+        writable: true,
+        value: function(callback, thisArg) {
+          if (this == null) throw new TypeError('Array.prototype.flatMap called on null or undefined');
+          if (typeof callback !== 'function') throw new TypeError('flatMap callback must be a function');
+          var source = Object(this);
+          var result = [];
+          for (var i = 0; i < source.length; i += 1) {
+            if (!(i in source)) continue;
+            var mapped = callback.call(thisArg, source[i], i, source);
+            if (Array.isArray(mapped)) result.push.apply(result, mapped);
+            else result.push(mapped);
+          }
+          return result;
+        }
+      });
+    }
+  </script>
+  <script src="js/vendor/jspdf.umd.min.js"></script>
+  <script src="js/vendor/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/vendor/jszip.min.js"></script>
+  <script src="js/vendor/firebase-app-compat.js"></script>
+  <script src="js/vendor/firebase-firestore-compat.js"></script>
+  <script src="js/vendor/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js?v=20261211-162947"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/vendor/pdf.min.js"></script>
+  <script src="js/db.js?v=20261211-162947"></script>
+  <script src="js/identity.js"></script>
+  <script src="js/checklist.js?v=20261211-162947"></script>
+  <script src="js/question-navigator.js"></script>
+  <script src="js/storico-filtri.js?v=20261211-162947"></script>
+  <script src="js/foto-sync.js?v=20261211-162947"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/pdf.js?v=20261211-162947"></script>
+  <script src="js/pdf-import.js?v=20261211-162947"></script>
+  <script src="js/import-matching.js?v=20261211-162947"></script>
+  <script src="js/sync.js?v=20261211-162947"></script>
+  <script src="js/app.js?v=20261211-162947"></script>
+  <script src="js/account-screens.js?v=20261211-162947"></script>
+  <script src="js/document-generation.js"></script>
+  <script src="js/document-intake.js"></script>
+  <script src="js/document-intake-ui.js"></script>
+  <script src="js/document-generation-action.js"></script>
+  <script src="js/document-local-intake.js"></script>
+  <script src="js/aggiornamento.js?v=20261211-162947"></script>
+</body>
+</html>

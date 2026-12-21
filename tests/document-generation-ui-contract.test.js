@@ -1,3 +1,4 @@
+// DUVRI ritirato dalla navigazione: regressioni sul contratto storico congelato.
 // Test comportamentali della schermata "Generazione documenti".
 // js/document-generation.js, il motore js/document-intake.js e le due aree di caricamento
 // (js/document-intake-ui.js) vengono eseguiti in un contesto vm con un DOM minimo costruito
@@ -11,12 +12,12 @@ const vm = require('node:vm');
 const JSZip = require('../js/vendor/jszip.min.js');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'tests/fixtures/duvri-retired-index.txt'), 'utf8');
 const controllerSource = fs.readFileSync(path.join(root, 'js', 'document-generation.js'), 'utf8');
 const intakeEngineSource = fs.readFileSync(path.join(root, 'js', 'document-intake.js'), 'utf8');
 const intakeUiSource = fs.readFileSync(path.join(root, 'js', 'document-intake-ui.js'), 'utf8');
 const configSource = fs.readFileSync(path.join(root, 'js', 'supabase-config.js'), 'utf8');
-const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+const serviceWorker = fs.readFileSync(path.join(root, 'tests/fixtures/duvri-retired-service-worker.txt'), 'utf8');
 const intakeSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas', 'duvri-intake.schema.json'), 'utf8'));
 
 const ENDPOINT = 'https://example.invalid/functions/v1/document-jobs';

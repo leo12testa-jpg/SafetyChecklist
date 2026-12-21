@@ -7,8 +7,8 @@ const assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
 
 test('offline Colligo DOCX audit Python suite passes on synthetic OOXML',()=>{
- const executable=process.platform==='win32'?'py':'python3';
- const args=process.platform==='win32'?
+ const executable=process.env.COLLIGO_QA_PYTHON||(process.platform==='win32'?'py':'python3');
+ const args=process.platform==='win32'&&!process.env.COLLIGO_QA_PYTHON?
   ['-3','-m','unittest','discover','-s','tests/python','-p','test_duvri_word_template_audit.py','-v']:
   ['-m','unittest','discover','-s','tests/python','-p','test_duvri_word_template_audit.py','-v'];
  const result=spawnSync(executable,args,{

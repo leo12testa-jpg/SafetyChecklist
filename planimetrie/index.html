@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planimetrie">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Planimetrie di emergenza | SafetyChecklist Colligo</title>
+<meta name="description" content="App da usare su iPad durante il sopralluogo: si carica la pianta e si incollano con un tocco i presidi antincendio e di emergenza (estintori, idranti, naspi, sganci, pronto soccorso, uscite, punti Voi siete qui, frecce delle vie di fuga). Ogni sopralluogo viene salvato e può essere esportato per generare le planimetrie di emergenza. Somiglia a un editor di annotazioni su pianta con una tavolozza di simboli in basso.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161615);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62625e,#a9a9a3);--plane:light-dark(#ececea,#262624);--line:light-dark(#d8d8d4,#3a3a37);--red:#d71920;--green:#0a7d3b;--blue:#1d4ed8;--acc:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hid{display:none!important}
+</style>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1e3a5f;--mute:#5e6f80;--plane:#e8edf2;--line:#d9dee3;--blue:#245c99}
+body{background:#f4f6f8;color:#1a1a1a}
+#app header{padding:10px 16px;background:#1e3a5f;color:white;gap:8px}
+#app header h1{font-size:clamp(16px,2.1vw,20px)}
+#app header h1 small,#app header #stato{color:#d9e8f7}
+#app header button{background:#fff;color:#1e3a5f;border-color:#cddced;font-weight:600}
+#app header button.pri{background:#2368a9;color:white;border-color:#6faae0}
+.brand-mark{height:34px;width:34px;object-fit:contain;background:white;border-radius:7px;padding:4px}
+.back-link{display:flex;align-items:center;min-height:44px;text-decoration:none;color:white;padding:0 8px 0 0;font-weight:650;font-size:14px}
+#app #stage{background:linear-gradient(90deg,#d9e2ec80 1px,transparent 1px),linear-gradient(#d9e2ec80 1px,transparent 1px),#e8edf2;background-size:24px 24px}
+#app #vuoto{background:transparent}
+#app footer{background:white;padding:10px 16px}
+#app .chip{min-height:52px;background:#f8fafc;border-color:#dbe4ed;color:#1e3a5f}
+#app .chip.on{background:#1e3a5f;border-color:#1e3a5f;color:white}
+#app .chip.on span{color:white}
+.foglio>div{box-shadow:0 12px 40px #1227413b}
+.foglio h3{color:#1e3a5f}
+button.pri{background:#1e3a5f;color:white}
+@media(max-width:600px){#app header{padding:7px 8px;gap:6px}#app header h1{flex:1 1 50%;line-height:1.3}#app header #stato{width:100%;order:3}#app header button{padding:0 10px;min-height:42px;font-size:14px}.brand-mark{display:none}.back-link{font-size:13px}#app footer{padding:8px}}
+</style>
+<script src="../js/vendor/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<style>
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:700;flex:1 1 200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
+#stato{font-size:13px;color:var(--mute);white-space:nowrap}
+</style>
+<div id="app">
+<header>
+  <a class="back-link" href="../index.html#document-generation" aria-label="Torna al Generatore documenti">← Documenti</a>
+  <img class="brand-mark" src="../assets/logo_colligo.webp" alt="Colligo">
+  <h1 id="titolo">Planimetrie emergenza<small id="sotto"></small></h1>
+  <span id="stato"></span>
+  <button id="bElenco">Sopralluoghi</button>
+  <button id="bDati">Dati e pianta</button>
+  <button id="bInvia" class="pri">Fine sopralluogo</button>
+</header>
+
+<style>
+main{position:relative;overflow:hidden;background:var(--plane);touch-action:none}
+#piano{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#piano img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;background:#fff}
+#piano svg{position:absolute;left:0;top:0;overflow:visible}
+#vuoto{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:14px}
+#vuoto h2{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;max-width:16ch;justify-self:center}
+#vuoto p{margin:0;color:var(--mute);max-width:46ch;justify-self:center}
+#zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:48px;padding:0;background:var(--bg);font-size:20px}
+#suggerimento{position:absolute;left:12px;top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;max-width:70%}
+</style>
+<main id="stage">
+  <div id="piano"><img id="img" alt="Pianta"><svg id="ov"></svg></div>
+  <div id="vuoto">
+    <h2>Planimetrie di emergenza</h2>
+    <p>Carica un PDF o un’immagine della pianta. Seleziona un presidio Colligo e posiziona il segno con un tocco.</p>
+    <button class="pri" id="bCaricaVuoto">Carica pianta</button><button id="bElencoVuoto">Nuovo / apri sopralluogo</button><p class="nota">Rilievi salvati solo su questo dispositivo.</p>
+  </div>
+  <div id="suggerimento" class="hid"></div>
+  <div id="zoom" class="hid"><button id="zPiu" aria-label="Ingrandisci">+</button><button id="zMeno" aria-label="Riduci">−</button><button id="zAdatta" aria-label="Adatta" style="font-size:14px">⤢</button></div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:8px 10px;display:grid;gap:8px}
+#barra{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:2px}
+.chip{flex:none;scroll-snap-align:start;min-width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;padding:4px 10px;border-width:2px}
+.chip b{font-size:17px}.chip span{font-size:11px;color:var(--mute);white-space:nowrap}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}.chip.on span{color:var(--bg)}
+.chip .pt{width:12px;height:12px;border-radius:50%;display:inline-block;margin-bottom:3px}
+.sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+#azioni{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#azioni .sp{flex:1}
+#info{font-size:14px;color:var(--mute)}
+</style>
+<footer id="piede" class="hid">
+  <div id="barra"></div>
+  <div id="azioni">
+    <button id="bAnnulla">Annulla</button>
+    <span id="info"></span><span class="sp"></span>
+    <button id="bElimina" class="hid" style="color:var(--red)">Elimina</button>
+  </div>
+</footer>
+</div>
+
+<style>
+.foglio{position:fixed;inset:0;background:rgb(0 0 0/.35);display:grid;place-items:end center;z-index:20}
+.foglio>div{background:var(--bg);width:min(640px,100%);max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.foglio{place-items:center}.foglio>div{border-radius:16px}}
+.foglio h3{margin:0 0 6px;font-size:22px;line-height:1.1}
+.righe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 14px}
+.bott{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.bott .sp{flex:1}
+.elenco{display:grid;gap:8px;margin-top:10px}
+.elenco button{text-align:left;display:grid;padding:10px 12px;height:auto}
+.elenco button b{font-size:17px}.elenco button span{font-size:13px;color:var(--mute)}
+.dir{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dir button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nota{font-size:14px;color:var(--mute);margin:8px 0 0}
+#prog{font-size:14px;color:var(--mute)}
+</style>
+
+<div class="foglio hid" id="fDati"><div>
+  <h3>Dati del sopralluogo</h3>
+  <p class="nota">Servono per l'intestazione della planimetria. Quello che non sai lascialo vuoto: verrà segnato da verificare.</p>
+  <div class="righe">
+    <div><label for="dCliente">Cliente</label><input id="dCliente" autocomplete="off"></div>
+    <div><label for="dSede">Punto vendita / sede (titolo)</label><input id="dSede" autocomplete="off"></div>
+    <div><label for="dIndirizzo">Indirizzo</label><input id="dIndirizzo" autocomplete="off"></div>
+    <div><label for="dPiano">Piano</label><input id="dPiano" autocomplete="off" placeholder="Piano Terra"></div>
+    <div><label for="dData">Data sopralluogo</label><input id="dData" type="date"></div>
+    <div><label for="dVigilanza">Presidio di vigilanza (telefono)</label><input id="dVigilanza" autocomplete="off" inputmode="tel"></div>
+    <div><label for="dRaccolta">Punto di raccolta (testo legenda)</label><input id="dRaccolta" autocomplete="off"></div>
+    <div><label for="dTecnico">Tecnico</label><input id="dTecnico" autocomplete="off"></div>
+  </div>
+  <label for="dNote">Note per la redazione</label><textarea id="dNote" rows="3"></textarea>
+  <label for="fPianta">Pianta (PDF base Colligo, oppure foto/immagine)</label>
+  <input id="fPianta" type="file" accept="application/pdf,image/*">
+  <div id="prog"></div>
+  <div class="bott"><button id="bEliminaS" style="color:var(--red)">Elimina sopralluogo</button><span class="sp"></span><button class="pri" id="bDatiOk">Fatto</button></div>
+</div></div>
+
+<div class="foglio hid" id="fElenco"><div>
+  <h3>Sopralluoghi</h3>
+  <p class="nota" id="eNota"></p>
+  <div class="elenco" id="eLista"></div>
+  <div class="bott"><button id="bImporta">Apri file esportato</button><input id="fImporta" type="file" accept="application/json,.json" class="hid"><span class="sp"></span><button class="pri" id="bNuovo">Nuovo sopralluogo</button></div>
+</div></div>
+
+<div class="foglio hid" id="fSel"><div>
+  <h3 id="sTitolo">Presidio</h3>
+  <div class="righe">
+    <div><label for="sSigla">Tipo</label><select id="sSigla"></select></div>
+    <div><label for="sNum">Numero</label><input id="sNum" inputmode="numeric" autocomplete="off"></div>
+  </div>
+  <div id="sDirBox"><label>Chi legge la planimetria guarda verso…</label><div class="dir" id="sDir"></div></div>
+  <label for="sNota">Nota</label><input id="sNota" autocomplete="off" placeholder="es. dietro la porta, h 1,5 m">
+  <div class="bott"><button id="sElimina" style="color:var(--red)">Elimina</button><span class="sp"></span><button class="pri" id="sOk">Fatto</button></div>
+</div></div>
+
+<div class="foglio hid" id="fFine"><div>
+  <h3>Sopralluogo finito</h3>
+  <p id="fineTesto"></p>
+  <div id="fineConta" class="nota"></div>
+  <div class="bott"><button class="pri" id="bCondividi">Condividi rilievo</button><button id="bEsporta">Scarica rilievo JSON</button><button id="bPdf">Anteprima rilievo PDF</button><span class="sp"></span><button id="bFineOk">Chiudi</button></div>
+  <p class="nota" id="fineEsito"></p>
+</div></div>
+
+<script>
+{
+/* ---------- tipi di presidio (sigle Colligo) ---------- */
+const R='#d71920',G='#0a7d3b',B='#1d4ed8';
+const TIPI=[
+ ['E','Estintore',R,1],['CO2','Estintore CO2',R,0],['EC','Carrellato',R,0],['I','Idrante UNI 45',R,1],['N','Naspo UNI 25',R,1],
+ ['IS','Idrante soprasuolo',R,0],['ISS','Idrante sottosuolo',R,0],['VVF','Attacco VV.F.',R,0],['AI','Allarme',R,0],
+ ['SG','Pulsante sgancio',R,0],['SGE','Sgancio elettrico',R,0],['SGP','Sgancio pompa',R,0],['SGMT','Sgancio media tens.',R,0],['SGGE','Sgancio gr. elettrog.',R,0],
+ ['VG','Leva gasolio',R,0],['CA','Coperta antifiamma',R,0],['AT','Attrezzatura',R,0],
+ ['PS','Pronto soccorso',G,0],['DAE','Defibrillatore',G,0],['U','Uscita emergenza',G,0],['PR','Punto di raccolta',G,0],
+ ['SC1','Scale scendi sx',G,0],['SC2','Scale scendi dx',G,0],['SC3','Scale sali dx',G,0],['SC4','Scale sali sx',G,0]
+];
+const TIPO=Object.fromEntries(TIPI.map(t=>[t[0],{s:t[0],nome:t[1],col:t[2],num:t[3]}]));
+const DIR=[['su','↑'],['destra','→'],['giu','↓'],['sinistra','←']];
+
+/* ---------- stato ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null;               // sopralluogo corrente
+let modo='E';             // sigla attiva, 'FRECCIA', 'VSQ', 'SPOSTA'
+let sel=null;             // {k:'p'|'f'|'v', id}
+let frecciaDa=null;
+let annulla=[];
+let vista={s:1,x:0,y:0};
+// Solo IndexedDB e localStorage del dispositivo.
+const nuovoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const vuoto=()=>({id:nuovoId(),formato:'colligo-sopralluogo-pem/1',dati:{cliente:'',sede:'',indirizzo:'',piano:'',data:oggi(),vigilanza:'',raccolta:'',tecnico:'',note:''},pianta:null,presidi:[],frecce:[],vsq:[],stato:'bozza',agg:Date.now()});
+
+/* ---------- archiviazione locale (copia di sicurezza) ---------- */
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const IDB={
+  apri(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('pem_sopralluogo',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})},
+  async put(k,v){try{const d=await this.apri();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)});return true}catch(e){return false}},
+  async get(k){try{const d=await this.apri();return await new Promise((ok,ko)=>{const r=d.transaction('img').objectStore('img').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}catch(e){return null}},
+  async remove(k){try{const d=await this.apri();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');t.objectStore('img').delete(k);t.oncomplete=ok;t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});return true}catch(e){return false}}
+};
+function salvaLocale(){
+  if(!S)return;
+  const idx=LS.get('pem_elenco')||{};
+  idx[S.id]={id:S.id,sede:S.dati.sede,cliente:S.dati.cliente,piano:S.dati.piano,agg:S.agg,n:S.presidi.length,stato:S.stato};
+  return LS.set('pem_s_'+S.id,S)&&LS.set('pem_elenco',idx)&&LS.set('pem_corrente',S.id);
+}
+
+/* ---------- salvataggio locale ---------- */
+function modificato(concluso=false){
+  if(!S)return false;
+  S.agg=Date.now();S.stato=concluso?'pronto':'bozza';
+  const ok=salvaLocale();
+  stato(ok?'Salvato su questo dispositivo':'Salvataggio non riuscito: esporta il rilievo');
+  return ok;
+}
+function stato(t){$('stato').textContent=t}
+
+/* ---------- immagine della pianta ---------- */
+const img=$('img'),ov=$('ov'),piano=$('piano'),stage=$('stage');
+let renderPianta=0,blobPianta=null;
+async function mostraPianta(){
+  const render=++renderPianta,doc=S,p=doc&&doc.pianta;
+  if(blobPianta){URL.revokeObjectURL(blobPianta);blobPianta=null;}
+  img.removeAttribute('src');ov.innerHTML='';
+  $('vuoto').classList.toggle('hid',!!p);$('zoom').classList.toggle('hid',!p);$('piede').classList.toggle('hid',!p);
+  if(!p){img.removeAttribute('src');ov.innerHTML='';return}
+  let src=null;
+  if(!src){const b=await IDB.get('img_'+doc.id);if(render!==renderPianta)return;if(b){blobPianta=URL.createObjectURL(b);src=blobPianta;}}
+  if(!src&&typeof p.dataUrl==='string'&&/^data:image\/(png|jpeg|webp);base64,/i.test(p.dataUrl))src=p.dataUrl;
+  if(!src){stato('Pianta non trovata su questo dispositivo: ricaricala da Dati e pianta');return}
+  img.onload=()=>{if(render!==renderPianta)return;img.width=p.w;img.height=p.h;ov.setAttribute('width',p.w);ov.setAttribute('height',p.h);ov.setAttribute('viewBox','0 0 '+p.w+' '+p.h);adatta();disegna()};
+  img.onerror=()=>{if(render===renderPianta)stato('Pianta non leggibile: ricarica il file');};img.src=src;
+}
+function caricaScript(u){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ko(new Error('script'));document.head.appendChild(s)})}
+async function pdfInImmagine(file){
+  if(!window.pdfjsLib){$('prog').textContent='Preparo il lettore PDF…';await caricaScript('../js/vendor/pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc='../js/vendor/pdf.worker.min.js'}
+  $('prog').textContent='Leggo il PDF…';
+  const doc=await window.pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  let ritaglio=null;
+  try{const m=await doc.getMetadata();const sub=(m&&m.info&&(m.info.Subject||m.info.Keywords))||'';const r=/colligo-ritaglio=([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)/.exec(sub);if(r)ritaglio=r.slice(1,5).map(Number)}catch(e){}
+  if(doc.numPages!==1){await doc.destroy();throw new Error('Il PDF contiene più pagine: esporta la singola tavola da rilevare.');}
+  const pag=await doc.getPage(1);const v1=pag.getViewport({scale:1});
+  const sc=Math.min(4096/Math.max(v1.width,v1.height),6);const vp=pag.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  $('prog').textContent='Disegno la pianta…';
+  await pag.render({canvasContext:ctx,viewport:vp}).promise;
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+  await doc.destroy();return {blob,w:c.width,h:c.height,ritaglio,pagine:1};
+}
+async function immagineRidotta(file){
+  const u=URL.createObjectURL(file);const im=new Image();
+  await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=u});
+  const k=Math.min(1,4096/Math.max(im.naturalWidth,im.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  return {blob:await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.9)),w:c.width,h:c.height,ritaglio:null};
+}
+async function caricaPianta(file){
+  if(!file)return;
+  if(file.size>50*1024*1024){$('prog').textContent='Il file supera 50 MB.';return;}
+  if(!S)S=vuoto();
+  const doc=S;
+  if(S.pianta&&(S.presidi.length||S.frecce.length||S.vsq.length)&&!confirm('Sostituire la pianta? Le annotazioni saranno azzerate, per evitare posizioni errate.'))return;
+  try{
+    const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+    const r=isPdf?await pdfInImmagine(file):await immagineRidotta(file);
+    if(S!==doc)throw Error('Il sopralluogo è cambiato durante il caricamento.');
+    if(S.pianta&&(S.presidi.length||S.frecce.length||S.vsq.length)){
+      const rap=a=>a.w/a.h;
+      if(Math.abs(rap(r)-rap(S.pianta))>0.02)$('prog').textContent='Attenzione: la nuova pianta ha proporzioni diverse, controlla la posizione dei presidi.';
+    }
+    if(!r.blob||!await IDB.put('img_'+doc.id,r.blob))throw new Error('Spazio locale insufficiente: pianta non salvata.');
+    if(S!==doc)return;
+    S.pianta={nome:file.name,w:r.w,h:r.h,ritaglio:r.ritaglio,pdf:isPdf,assetId:null,url:null};
+    S.presidi=[];S.frecce=[];S.vsq=[];annulla=[];seleziona(null);
+    $('prog').textContent=(r.ritaglio?'Pianta Colligo riconosciuta. ':'')+'Pianta salvata su questo dispositivo.';
+    modificato();aggiornaTitolo();mostraPianta();
+  }catch(e){$('prog').textContent='Non riesco a leggere il file: '+((e&&e.message)||e)}
+}
+
+/* ---------- vista: zoom e spostamento ---------- */
+function applica(){piano.style.transform=`translate(${vista.x}px,${vista.y}px) scale(${vista.s})`}
+function adatta(){
+  if(!S||!S.pianta)return;const r=stage.getBoundingClientRect();
+  const s=Math.min(r.width/S.pianta.w,r.height/S.pianta.h)*0.96;
+  vista={s,x:(r.width-S.pianta.w*s)/2,y:(r.height-S.pianta.h*s)/2};applica();disegna();
+}
+function zoomA(f,cx,cy){
+  const r=stage.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}
+  const min=Math.min(r.width/S.pianta.w,r.height/S.pianta.h)*0.5,max=4;
+  const s=Math.max(min,Math.min(max,vista.s*f));const k=s/vista.s;
+  vista.x=cx-(cx-vista.x)*k;vista.y=cy-(cy-vista.y)*k;vista.s=s;applica();richiediDisegno();
+}
+let rafD=0;function richiediDisegno(){if(!rafD)rafD=requestAnimationFrame(()=>{rafD=0;disegna()})}
+const aImg=(cx,cy)=>{const r=stage.getBoundingClientRect();return [(cx-r.left-vista.x)/vista.s,(cy-r.top-vista.y)/vista.s]};
+
+/* ---------- disegno dei segni ---------- */
+function disegna(){
+  if(!S||!S.pianta){ov.innerHTML='';return}
+  const W=S.pianta.w,H=S.pianta.h,k=1/vista.s,R=15*k,F=13*k;
+  let h='';
+  for(const f of S.frecce){
+    const x1=f.u1*W,y1=f.v1*H,x2=f.u2*W,y2=f.v2*H,a=Math.atan2(y2-y1,x2-x1),L=16*k;
+    const on=sel&&sel.k==='f'&&sel.id===f.id;
+    h+=`<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?'#ffe600':'#0a7d3b'}" stroke-width="${(on?9:6)*k}" stroke-linecap="round"/>`+
+       `<path d="M${x2} ${y2}L${x2-L*Math.cos(a-0.5)} ${y2-L*Math.sin(a-0.5)}L${x2-L*Math.cos(a+0.5)} ${y2-L*Math.sin(a+0.5)}Z" fill="#0a7d3b"/></g>`;
+  }
+  if(frecciaDa)h+=`<circle cx="${frecciaDa[0]*W}" cy="${frecciaDa[1]*H}" r="${7*k}" fill="#0a7d3b"/>`;
+  for(const v of S.vsq){
+    const x=v.u*W,y=v.v*H,on=sel&&sel.k==='v'&&sel.id===v.id;
+    const ang={su:-90,destra:0,giu:90,sinistra:180}[v.dir||'su']*Math.PI/180,L=R*2.1;
+    h+=`<g>${on?`<circle cx="${x}" cy="${y}" r="${R*1.45}" fill="#ffe600"/>`:''}<circle cx="${x}" cy="${y}" r="${R}" fill="#1d4ed8" stroke="#fff" stroke-width="${2*k}"/>`+
+       `<path d="M${x+L*Math.cos(ang)} ${y+L*Math.sin(ang)}L${x+R*0.9*Math.cos(ang-0.9)} ${y+R*0.9*Math.sin(ang-0.9)}L${x+R*0.9*Math.cos(ang+0.9)} ${y+R*0.9*Math.sin(ang+0.9)}Z" fill="#1d4ed8"/></g>`;
+  }
+  for(const p of S.presidi){
+    const t=TIPO[p.s]||{col:'#d71920'},x=p.u*W,y=p.v*H,on=sel&&sel.k==='p'&&sel.id===p.id;
+    const txt=esc(p.s+(p.n||'')),w=Math.max(R*2,(txt.length*F*0.62)+R*0.9);
+    h+=`<g>${on?`<rect x="${x-w/2-5*k}" y="${y-R-5*k}" width="${w+10*k}" height="${2*R+10*k}" rx="${R+5*k}" fill="#ffe600"/>`:''}`+
+       `<rect x="${x-w/2}" y="${y-R}" width="${w}" height="${2*R}" rx="${R}" fill="${t.col}" stroke="#fff" stroke-width="${2*k}"/>`+
+       `<text x="${x}" y="${y+F*0.36}" font-size="${F}" font-weight="700" fill="#fff" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif">${txt}</text></g>`;
+  }
+  ov.innerHTML=h;
+  $('info').textContent=`${S.presidi.length} presidi · ${S.frecce.length} frecce · ${S.vsq.length} "Voi siete qui"`;
+}
+
+/* ---------- selezione e modifica ---------- */
+function trova(cx,cy){
+  const [x,y]=aImg(cx,cy),W=S.pianta.w,H=S.pianta.h,tol=18/vista.s;
+  let best=null,bd=1e9;
+  const prova=(k,id,px,py)=>{const d=Math.hypot(px-x,py-y);if(d<tol&&d<bd){bd=d;best={k,id}}};
+  S.presidi.forEach(p=>prova('p',p.id,p.u*W,p.v*H));
+  S.vsq.forEach(v=>prova('v',v.id,v.u*W,v.v*H));
+  S.frecce.forEach(f=>{
+    const ax=f.u1*W,ay=f.v1*H,bx=f.u2*W,by=f.v2*H,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L));prova('f',f.id,ax+t*dx,ay+t*dy);
+  });
+  return best;
+}
+const ogg=s=>s&&(s.k==='p'?S.presidi:s.k==='f'?S.frecce:S.vsq).find(o=>o.id===s.id);
+function memorizza(){annulla.push(JSON.stringify({p:S.presidi,f:S.frecce,v:S.vsq}));if(annulla.length>60)annulla.shift()}
+function prossimoNumero(s){let m=0;for(const p of S.presidi)if(p.s===s)m=Math.max(m,parseInt(p.n)||0);return String(m+1)}
+function seleziona(s){sel=s;$('bElimina').classList.toggle('hid',!s);disegna();aggiornaSuggerimento()}
+function apriScheda(){
+  const o=ogg(sel);if(!o)return;
+  const isP=sel.k==='p',isV=sel.k==='v';
+  $('sTitolo').textContent=isP?(TIPO[o.s]?.nome||o.s):isV?'Voi siete qui':'Freccia via di fuga';
+  $('sSigla').parentElement.classList.toggle('hid',!isP);$('sNum').parentElement.classList.toggle('hid',!isP);
+  $('sDirBox').classList.toggle('hid',!isV);
+  if(isP){$('sSigla').value=o.s;$('sNum').value=o.n||''}
+  if(isV)disegnaDir(o.dir||'su');
+  $('sNota').value=o.nota||'';
+  $('fSel').classList.remove('hid');
+}
+function disegnaDir(d){$('sDir').innerHTML=DIR.map(([k,f])=>`<button data-d="${k}" class="${k===d?'on':''}" aria-label="${k}">${f}</button>`).join('')}
+
+/* ---------- tocchi: tocca per incollare, trascina per spostare, due dita per zoom ---------- */
+const punti=new Map();let gesto=null;
+stage.addEventListener('pointerdown',e=>{
+  if(!S||!S.pianta||e.target.closest('#zoom,#suggerimento'))return;
+  stage.setPointerCapture(e.pointerId);punti.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(punti.size===1){
+    const h=trova(e.clientX,e.clientY);
+    gesto={tipo:'tap',x0:e.clientX,y0:e.clientY,vx:vista.x,vy:vista.y,hit:h,mosso:false,orig:null};
+  }else if(punti.size===2){
+    const [a,b]=[...punti.values()];
+    gesto={tipo:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v0:{...vista}};
+  }
+});
+stage.addEventListener('pointermove',e=>{
+  if(!punti.has(e.pointerId)||!gesto)return;punti.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(gesto.tipo==='pinch'&&punti.size>=2){
+    const [a,b]=[...punti.values()],r=stage.getBoundingClientRect();
+    const d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    const min=Math.min(r.width/S.pianta.w,r.height/S.pianta.h)*0.5;
+    const s=Math.max(min,Math.min(4,gesto.v0.s*d/gesto.d0)),k=s/gesto.v0.s;
+    const mx0=gesto.m0.x-r.left,my0=gesto.m0.y-r.top;
+    vista={s,x:mx0-(mx0-gesto.v0.x)*k+(m.x-gesto.m0.x),y:my0-(my0-gesto.v0.y)*k+(m.y-gesto.m0.y)};
+    applica();richiediDisegno();return;
+  }
+  const dx=e.clientX-gesto.x0,dy=e.clientY-gesto.y0;
+  if(!gesto.mosso&&Math.hypot(dx,dy)>8){
+    gesto.mosso=true;
+    const giaSel=gesto.hit&&sel&&gesto.hit.k===sel.k&&gesto.hit.id===sel.id;
+    if(gesto.hit&&(giaSel||modo==='SPOSTA')){gesto.tipo='trascina';if(!giaSel)seleziona(gesto.hit);memorizza();gesto.orig=JSON.parse(JSON.stringify(ogg(gesto.hit)))}
+    else gesto.tipo='pan';
+  }
+  if(gesto.tipo==='pan'){vista.x=gesto.vx+dx;vista.y=gesto.vy+dy;applica()}
+  else if(gesto.tipo==='trascina'){
+    const o=ogg(gesto.hit),W=S.pianta.w,H=S.pianta.h,du=dx/vista.s/W,dv=dy/vista.s/H;
+    if(gesto.hit.k==='f'){const dx=Math.max(-Math.min(gesto.orig.u1,gesto.orig.u2),Math.min(1-Math.max(gesto.orig.u1,gesto.orig.u2),du)),dy=Math.max(-Math.min(gesto.orig.v1,gesto.orig.v2),Math.min(1-Math.max(gesto.orig.v1,gesto.orig.v2),dv));o.u1=gesto.orig.u1+dx;o.v1=gesto.orig.v1+dy;o.u2=gesto.orig.u2+dx;o.v2=gesto.orig.v2+dy}
+    else{o.u=Math.min(1,Math.max(0,gesto.orig.u+du));o.v=Math.min(1,Math.max(0,gesto.orig.v+dv))}
+    richiediDisegno();
+  }
+});
+function fine(e){
+  if(!punti.has(e.pointerId))return;punti.delete(e.pointerId);
+  if(!gesto)return;
+  if(gesto.tipo==='pinch'){if(punti.size===0)gesto=null;else gesto={tipo:'nulla'};return}
+  if(punti.size>0)return;
+  const g=gesto;gesto=null;
+  if(g.tipo==='trascina'){modificato();disegna();return}
+  if(g.tipo!=='tap'||g.mosso||e.type==='pointercancel')return;
+  tocco(e.clientX,e.clientY,g.hit);
+}
+stage.addEventListener('pointerup',fine);stage.addEventListener('pointercancel',fine);
+stage.addEventListener('wheel',e=>{if(!S||!S.pianta)return;e.preventDefault();const r=stage.getBoundingClientRect();zoomA(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+
+function tocco(cx,cy,hit){
+  if(hit){
+    if(sel&&hit.k===sel.k&&hit.id===sel.id){apriScheda();return}
+    seleziona(hit);return;
+  }
+  const [x,y]=aImg(cx,cy),u=x/S.pianta.w,v=y/S.pianta.h;
+  if(u<0||v<0||u>1||v>1){seleziona(null);return}
+  if(modo==='SPOSTA'){seleziona(null);return}
+  if(modo==='FRECCIA'){
+    if(!frecciaDa){frecciaDa=[u,v];disegna();aggiornaSuggerimento();return}
+    memorizza();const f={id:nuovoId(),u1:frecciaDa[0],v1:frecciaDa[1],u2:u,v2:v};S.frecce.push(f);frecciaDa=null;
+    modificato();seleziona(null);return;
+  }
+  memorizza();
+  if(modo==='VSQ'){const o={id:nuovoId(),u,v,dir:'su',nota:''};S.vsq.push(o);modificato();seleziona({k:'v',id:o.id});apriScheda();return}
+  const t=TIPO[modo];const o={id:nuovoId(),s:modo,n:t&&t.num?prossimoNumero(modo):'',u,v,nota:''};
+  S.presidi.push(o);modificato();seleziona(null);
+}
+
+/* ---------- tavolozza ---------- */
+function barra(){
+  const chip=(k,b,sp,col)=>`<button class="chip${modo===k?' on':''}" data-m="${k}"><i class="pt" style="background:${col}"></i><b>${esc(b)}</b><span>${esc(sp)}</span></button>`;
+  $('barra').innerHTML=chip('SPOSTA','✥','Seleziona','#888')+'<i class="sep"></i>'+
+    TIPI.filter(t=>t[2]===R).map(t=>chip(t[0],t[0],t[1],t[2])).join('')+'<i class="sep"></i>'+
+    TIPI.filter(t=>t[2]===G).map(t=>chip(t[0],t[0],t[1],t[2])).join('')+'<i class="sep"></i>'+
+    chip('FRECCIA','➜','Via di fuga',G)+chip('VSQ','●','Voi siete qui',B);
+}
+function aggiornaSuggerimento(){
+  const el=$('suggerimento');let t='';
+  if(modo==='FRECCIA')t=frecciaDa?'Tocca dove punta la freccia':'Tocca l\'inizio della freccia';
+  else if(modo==='VSQ')t='Tocca il punto dove verrà appesa la planimetria';
+  else if(modo==='SPOSTA')t='Tocca un segno per selezionarlo, trascinalo per spostarlo';
+  else if(TIPO[modo])t='Tocca dove si trova: '+TIPO[modo].nome+(TIPO[modo].num&&S?' '+prossimoNumero(modo):'');
+  if(sel)t='Selezionato: trascina per spostare, tocca di nuovo per modificare';
+  el.textContent=t;el.classList.toggle('hid',!t||!S||!S.pianta);
+}
+$('barra').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;modo=b.dataset.m;frecciaDa=null;seleziona(null);barra();aggiornaSuggerimento()});
+
+/* ---------- pulsanti ---------- */
+$('bAnnulla').onclick=()=>{const u=annulla.pop();if(!u)return;const o=JSON.parse(u);S.presidi=o.p;S.frecce=o.f;S.vsq=o.v;modificato();seleziona(null)};
+function elimina(){if(!sel)return;memorizza();const k=sel.k==='p'?'presidi':sel.k==='f'?'frecce':'vsq';S[k]=S[k].filter(o=>o.id!==sel.id);seleziona(null);modificato()}
+$('bElimina').onclick=elimina;
+$('sElimina').onclick=()=>{$('fSel').classList.add('hid');elimina()};
+$('sOk').onclick=()=>{
+  const o=ogg(sel);if(o){memorizza();if(sel.k==='p'){o.s=$('sSigla').value;o.n=$('sNum').value.trim()}o.nota=$('sNota').value.trim();modificato()}
+  $('fSel').classList.add('hid');disegna();
+};
+$('sDir').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const o=ogg(sel);if(o){memorizza();o.dir=b.dataset.d;disegnaDir(o.dir);modificato();disegna()}});
+$('sSigla').innerHTML=TIPI.map(t=>`<option value="${t[0]}">${t[0]} – ${esc(t[1])}</option>`).join('');
+$('zPiu').onclick=()=>zoomA(1.4);$('zMeno').onclick=()=>zoomA(1/1.4);$('zAdatta').onclick=adatta;
+addEventListener('resize',()=>{if(S&&S.pianta)adatta()});
+
+const CAMPI=['cliente','sede','indirizzo','piano','data','vigilanza','raccolta','tecnico','note'];
+const idCampo=c=>'d'+c[0].toUpperCase()+c.slice(1);
+function apriDati(){if(!S)S=vuoto();CAMPI.forEach(c=>$(idCampo(c)).value=S.dati[c]||'');$('prog').textContent=S.pianta?('Pianta: '+(S.pianta.nome||'caricata')+(S.pianta.ritaglio?' (pianta base Colligo)':'')):'';$('fDati').classList.remove('hid')}
+CAMPI.forEach(c=>$(idCampo(c)).addEventListener('change',()=>{if(!S)S=vuoto();S.dati[c]=$(idCampo(c)).value.trim();modificato();aggiornaTitolo()}));
+$('bDati').onclick=apriDati;$('bCaricaVuoto').onclick=()=>{apriDati();$('fPianta').click()};
+$('fPianta').addEventListener('change',e=>{caricaPianta(e.target.files[0]);e.target.value=''});
+$('bDatiOk').onclick=()=>$('fDati').classList.add('hid');
+let confermaElimina=0;
+$('bEliminaS').onclick=async()=>{
+  if(!S)return;
+  if(Date.now()-confermaElimina>4000){confermaElimina=Date.now();$('bEliminaS').textContent='Tocca ancora per eliminare';setTimeout(()=>{$('bEliminaS').textContent='Elimina sopralluogo'},4000);return}
+  const id=S.id;if(!await IDB.remove('img_'+id)){stato('Eliminazione immagine non riuscita');return;}
+  const idx=LS.get('pem_elenco')||{};delete idx[id];LS.set('pem_elenco',idx);try{localStorage.removeItem('pem_s_'+id);localStorage.removeItem('pem_corrente')}catch(e){}
+  S=null;$('fDati').classList.add('hid');aggiornaTitolo();mostraPianta();apriElenco();
+};
+function aggiornaTitolo(){
+  $('titolo').firstChild.textContent=S&&(S.dati.sede||S.dati.cliente)?(S.dati.sede||S.dati.cliente):'Planimetrie emergenza';
+  $('sotto').textContent=S&&S.dati.piano?S.dati.piano:'';
+}
+
+/* ---------- elenco sopralluoghi ---------- */
+function apriElenco(){
+  const loc=Object.values(LS.get('pem_elenco')||{});
+  const v=loc.sort((a,b)=>(b.agg||0)-(a.agg||0));
+  $('eNota').textContent='Archivio locale. Scarica o condividi il rilievo prima di cambiare dispositivo.';
+  $('eLista').innerHTML=v.length?v.map(x=>`<button data-id="${esc(x.id)}"><b>${esc(x.sede||x.cliente||'Senza nome')}${x.piano?' – '+esc(x.piano):''}</b><span>${esc(new Date(x.agg||0).toLocaleString('it-IT'))} · ${x.n||0} presidi${x.stato==='pronto'?' · finito':''}</span></button>`).join(''):'<p class="nota">Nessun sopralluogo ancora.</p>';
+  $('fElenco').classList.remove('hid');
+}
+$('eLista').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;
+  const doc=LS.get('pem_s_'+id);
+  if(!doc)return;
+  apri(JSON.parse(JSON.stringify(doc)));$('fElenco').classList.add('hid');
+});
+function apri(doc){S=doc;sel=null;frecciaDa=null;annulla=[];LS.set('pem_corrente',S.id);aggiornaTitolo();barra();mostraPianta();aggiornaSuggerimento();stato('Salvato su questo dispositivo')}
+$('bElenco').onclick=apriElenco;$('bElencoVuoto').onclick=apriElenco;
+$('bNuovo').onclick=()=>{apri(vuoto());$('fElenco').classList.add('hid');salvaLocale();apriDati()};
+$('bImporta').onclick=()=>$('fImporta').click();
+$('fImporta').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(f.size>60*1024*1024)throw Error('Dimensione eccessiva');
+    const d=JSON.parse(await f.text());
+    if(!d||d.formato!=='colligo-sopralluogo-pem/1'||!d.dati||!Array.isArray(d.presidi)||!Array.isArray(d.frecce)||!Array.isArray(d.vsq))throw Error('Formato');
+    const coord=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;
+    const text=x=>typeof x==='string'?x.slice(0,5000):'';
+    const obj=vuoto();obj.dati=Object.fromEntries(CAMPI.map(c=>[c,text(d.dati[c])]));
+    if(d.presidi.length+d.frecce.length+d.vsq.length>5000)throw Error('Troppe annotazioni');
+    obj.presidi=d.presidi.map(x=>{if(!Object.hasOwn(TIPO,x.s)||!coord(x.u)||!coord(x.v))throw Error('Presidio');return {id:nuovoId(),s:x.s,n:text(x.n),u:x.u,v:x.v,nota:text(x.nota)}});
+    obj.frecce=d.frecce.map(x=>{if(![x.u1,x.v1,x.u2,x.v2].every(coord))throw Error('Freccia');return {id:nuovoId(),u1:x.u1,v1:x.v1,u2:x.u2,v2:x.v2,nota:text(x.nota)}});
+    obj.vsq=d.vsq.map(x=>{if(!coord(x.u)||!coord(x.v)||!DIR.some(y=>y[0]===x.dir))throw Error('Orientamento');return {id:nuovoId(),u:x.u,v:x.v,dir:x.dir,nota:text(x.nota)}});
+    if(d.pianta){
+      const pi=d.pianta;
+      if(!Number.isInteger(pi.w)||!Number.isInteger(pi.h)||pi.w<1||pi.h<1||pi.w>4096||pi.h>4096)throw Error('Dimensioni');
+      const r=pi.ritaglio;
+      if(r!==null&&r!==undefined&&(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[2]<=r[0]||r[3]<=r[1]))throw Error('Ritaglio');
+      if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(pi.dataUrl||''))throw Error('Immagine mancante: esportare un rilievo con pianta inclusa.');
+      const bl=await (await fetch(pi.dataUrl)).blob();
+      const im=await createImageBitmap(bl);
+      if(im.width!==pi.w||im.height!==pi.h){im.close();throw Error('Immagine non coerente');} im.close();
+      if(!await IDB.put('img_'+obj.id,bl))throw Error('Spazio insufficiente');
+      obj.pianta={nome:text(pi.nome),w:pi.w,h:pi.h,ritaglio:r||null,pdf:!!pi.pdf,assetId:null,url:null};
+    }else if(obj.presidi.length||obj.frecce.length||obj.vsq.length)throw Error('Pianta assente');
+    apri(obj);modificato(d.stato==='pronto');$('fElenco').classList.add('hid');
+  }catch(err){$('eNota').textContent='Importazione non riuscita: '+(err.message||'file non valido');}
+});
+
+/* ---------- fine sopralluogo ed esportazione ---------- */
+$('bInvia').onclick=()=>{
+  if(!S){apriElenco();return}
+  if(!S.pianta||!img.complete||!img.naturalWidth){stato('Carica una pianta prima di concludere il rilievo');apriDati();return;}
+  const completo=!!(S.dati.cliente&&S.dati.sede&&S.dati.indirizzo&&S.dati.piano&&S.vsq.length&&S.presidi.some(p=>p.s==='U'));
+  modificato(completo);
+  const nome=(S.dati.sede||S.dati.cliente||'senza nome')+(S.dati.piano?' – '+S.dati.piano:'');
+  $('fineTesto').textContent=nome+'. Esporta il rilievo JSON e consegnalo insieme al DWG/DXF al tecnico Colligo per la tavola definitiva. Il PDF è una bozza del rilievo, non una planimetria validata.';
+  const manca=[];if(!S.vsq.length)manca.push('nessun "Voi siete qui"');if(!S.presidi.some(p=>p.s==='U'))manca.push('nessuna uscita di emergenza');
+  for(const [k,l] of [['cliente','cliente'],['sede','sede'],['indirizzo','indirizzo'],['piano','piano']])if(!S.dati[k])manca.push(l);
+  $('fineConta').textContent=S.presidi.length+' presidi, '+S.frecce.length+' frecce, '+S.vsq.length+' punti di affissione.'+(manca.length?' Da verificare: '+manca.join(', ')+'. Il rilievo resta in bozza.':' Rilievo pronto per la restituzione tecnica.');
+  $('fFine').querySelector('h3').textContent=completo?'Rilievo pronto':'Rilievo in bozza';
+  $('fineEsito').textContent='';
+  $('fFine').classList.remove('hid');
+};
+async function datiEsportati(conImmagine){
+  const d=JSON.parse(JSON.stringify(S));
+  if(conImmagine&&d.pianta&&!d.pianta.url){
+    const b=await IDB.get('img_'+S.id);
+    if(b)d.pianta.dataUrl=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+  }
+  return d;
+}
+const nomeFile=()=>('sopralluogo_'+(S.dati.sede||S.dati.cliente||'pem')+'_'+(S.dati.piano||'')).replace(/[^A-Za-z0-9 _-]+/g,'').trim().replace(/\s+/g,'_')+'.json';
+async function fileEsportato(){const d=await datiEsportati(true);if(d.pianta&&!d.pianta.dataUrl)throw Error('Pianta non disponibile');return new File([JSON.stringify(d)],nomeFile(),{type:'application/json'})}
+$('bCondividi').onclick=async()=>{
+  try{const f=await fileEsportato();
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});$('fineEsito').textContent='File inviato.'}
+    else{scarica(f);$('fineEsito').textContent='Questo dispositivo non permette l\'invio diretto: il file è stato scaricato.'}
+  }catch(e){$('fineEsito').textContent=e&&e.name==='AbortError'?'Invio annullato.':'Invio non riuscito: usa "Salva in File".'}
+};
+function scarica(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+$('bEsporta').onclick=async()=>{try{scarica(await fileEsportato());$('fineEsito').textContent='File salvato (cartella Download / File).'}catch(e){$('fineEsito').textContent='Salvataggio non riuscito.'}};
+$('bPdf').onclick=async()=>{
+  try{
+    if(!S?.pianta||!img.naturalWidth||!window.jspdf)throw Error('Pianta o lettore PDF non disponibile');
+    const pdf=new window.jspdf.jsPDF({orientation:S.pianta.w>=S.pianta.h?'landscape':'portrait',unit:'mm',format:'a3'});
+    const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),margin=12;
+    pdf.setTextColor(30,58,95);pdf.setFontSize(18);pdf.text('RILIEVO PLANIMETRICO - BOZZA',margin,16);
+    pdf.setFontSize(10);pdf.text(pdf.splitTextToSize([S.dati.cliente,S.dati.sede,S.dati.indirizzo,S.dati.piano,S.dati.data].filter(Boolean).join(' | '),W-24).slice(0,2),margin,23);
+    const cw=S.pianta.w,ch=S.pianta.h,scale=Math.min((W-24)/cw,(H-51)/ch),pw=cw*scale,ph=ch*scale,x=(W-pw)/2,y=32;
+    const c=document.createElement('canvas');c.width=cw;c.height=ch;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);ctx.drawImage(img,0,0,cw,ch);
+    pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',x,y,pw,ph);
+    for(const f of S.frecce){const ax=x+f.u1*pw,ay=y+f.v1*ph,bx=x+f.u2*pw,by=y+f.v2*ph,t=Math.atan2(by-ay,bx-ax);pdf.setDrawColor(10,125,59);pdf.setLineWidth(.9);pdf.line(ax,ay,bx,by);pdf.line(bx,by,bx-3*Math.cos(t-.5),by-3*Math.sin(t-.5));pdf.line(bx,by,bx-3*Math.cos(t+.5),by-3*Math.sin(t+.5));}
+    pdf.setFontSize(8);for(const q of S.presidi){const xx=x+q.u*pw,yy=y+q.v*ph,col=TIPO[q.s].col===G?[10,125,59]:[215,25,32];pdf.setFillColor(...col);pdf.circle(xx,yy,1.3,'F');pdf.setTextColor(...col);pdf.text(q.s+(q.n||''),xx+2,yy-.5);}
+    for(const q of S.vsq){const xx=x+q.u*pw,yy=y+q.v*ph;pdf.setFillColor(29,78,216);pdf.circle(xx,yy,1.8,'F');pdf.setTextColor(29,78,216);pdf.text('VSQ',xx+2.5,yy);}
+    pdf.setTextColor(70,80,90);pdf.setFontSize(9);pdf.text('Bozza del rilievo - non sostituisce la tavola definitiva. Sigle e posizioni da verificare.',margin,H-10);
+    pdf.save(nomeFile().replace(/\.json$/,'_BOZZA.pdf'));$('fineEsito').textContent='Anteprima PDF scaricata.';
+  }catch(e){$('fineEsito').textContent='Anteprima non disponibile: '+(e.message||'errore');}
+};
+$('bFineOk').onclick=()=>$('fFine').classList.add('hid');
+for(const f of document.querySelectorAll('.foglio'))f.addEventListener('click',e=>{if(e.target===f)f.classList.add('hid')});
+
+/* ---------- avvio ---------- */
+barra();
+const corr=LS.get('pem_corrente');const locale=corr&&LS.get('pem_s_'+corr);
+if(locale)apri(locale);else{S=null;aggiornaTitolo();stato('')}
+if(S)stato('Salvato su questo dispositivo');
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+// La cache offline è gestita dal service worker della SafetyChecklist.
+}
+</script>
+</body>
+</html>
