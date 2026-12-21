@@ -8,6 +8,8 @@ on:
       - 'checklists/**'
       - 'assets/**'
       - 'index.html'
+      - 'planimetrie/**'
+      - 'tests/planimetrie-*'
       - 'service-worker.js'
       - 'firestore.rules'
       - 'firebase.qa.json'
@@ -36,6 +38,12 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.63.0 firebase-tools@15.31.0
       - name: Install Chromium, Firefox and WebKit engines
         run: npx playwright install --with-deps chromium firefox webkit
+      - name: Planimetrie quick editor and offline tests
+        run: |
+          for engine in chromium firefox webkit; do
+            PLANIMETRIE_BROWSER="$engine" node tests/planimetrie-browser-smoke.cjs || exit 1
+          done
+          node tests/planimetrie-offline-smoke.cjs
       - name: Run local emulators and isolated browser tests
         env:
           QA_CROSS_BROWSER: '1'
