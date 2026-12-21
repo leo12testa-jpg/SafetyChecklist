@@ -7,7 +7,7 @@ function setup(initial = []) {
   const local = new Map(initial.map(r => [r.id, structuredClone(r)]));
   const remote = new Map();
   const listeners = [];
-  let writes = 0, gets = 0, hook, fail = false;
+  let writes = 0, gets = 0, hook, fail = false, afterTransaction;
   const copy = r => r && structuredClone(r);
   const doc = id => ({id, exists:remote.has(id), data:()=>copy(remote.get(id))});
   let pendingMeta = false;
@@ -16,7 +16,7 @@ function setup(initial = []) {
     collection:()=>({doc:id=>({id}),get:async()=>{gets++;if(fail)throw Error('cloud down');return snapshot();},onSnapshot:(_,fn)=>{listeners.push(fn);fn(snapshot());return ()=>{};}}),
     runTransaction:async fn=>{
       if(fail)throw Error('cloud down');
-      return fn({get:async ref=>doc(ref.id),set:(ref,patch,options={})=>{
+      const result=await fn({get:async ref=>doc(ref.id),set:(ref,patch,options={})=>{
         const invalid=v=>v===undefined||(Array.isArray(v)?v.some(x=>Array.isArray(x)||invalid(x)):v&&typeof v==='object'&&!(v instanceof Date)&&Object.values(v).some(invalid));
         if(invalid(patch))throw Error('Function Transaction.set() called with invalid data. Unsupported field value: undefined');
         writes++;
@@ -33,6 +33,8 @@ function setup(initial = []) {
         remote.set(ref.id,record);
         queueMicrotask(()=>listeners.forEach(fn=>fn(snapshot())));
       }});
+      if(afterTransaction){const action=afterTransaction;afterTransaction=null;await action();}
+      return result;
     }
   };
   const firestore=()=>fdb;
@@ -50,7 +52,7 @@ function setup(initial = []) {
       },confermaSincronizzato:async(id,rev)=>{const r=local.get(id);if(r._sync_rev===rev)delete r._sync_rev;}}
   };
   vm.createContext(context);vm.runInContext(fs.readFileSync('js/sync.js','utf8')+';globalThis.api=sync;',context);
-  return {api:context.api,local,remote,context,emit:()=>listeners.forEach(fn=>fn(snapshot())),setPendingMeta:v=>pendingMeta=v,counts:()=>({writes,gets}),setFail:v=>fail=v,edit:r=>{local.set(r.id,r);hook({sopralluogo:r});}};
+  return {api:context.api,local,remote,context,emit:()=>listeners.forEach(fn=>fn(snapshot())),setPendingMeta:v=>pendingMeta=v,counts:()=>({writes,gets}),setFail:v=>fail=v,afterNextTransaction:fn=>afterTransaction=fn,edit:r=>{local.set(r.id,r);hook({sopralluogo:r});}};
 }
 const legacy={id:'MISDO',punto_vendita:'San Donato',checklist_id:'interparking_sopralluogo',aggiornato_il:'2025-01-01T00:00:00.000Z',risposte:[{domanda_id:12,risposta:'C',note:'solo locale'}]};
 test('legacy local-only MISDO is uploaded, never removed; duplicate snapshots do not echo writes',async()=>{
@@ -348,4 +350,25 @@ test('stuck legacy revision has a full-merge repair path without losing shared d
   assert.match(source, /tx\.set\(ref, datiCloud\(record\), \{ merge: true \}\)/);
   assert.match(source, /const unito = unisciDocumenti\(locale, remoto\)/);
   assert.match(source, /erroriPendenti\.set\(id/);
+});
+
+
+test('a late cleanup acknowledgement cannot overwrite a newer local reopening',async()=>{
+  const t1='2026-12-21T09:00:00.000Z',t2='2026-12-21T09:00:01.000Z';
+  const base={...legacy,stato_chiusura:'chiuso',aggiornato_il:t1,
+    campi_aggiornati:{stato_chiusura:t1,aggiornato_il:t1},
+    risposte:[{domanda_id:12,risposta:'C',note:'solo locale',aggiornato_il:t1}]};
+  const s=setup([base]);await s.api.init();
+  const closed=structuredClone(s.local.get('MISDO'));
+  s.afterNextTransaction(()=>{
+    const current=s.local.get('MISDO');
+    s.edit({...current,stato_chiusura:'aperto',aggiornato_il:t2,_sync_rev:'new-reopen',
+      campi_aggiornati:{...current.campi_aggiornati,stato_chiusura:t2,aggiornato_il:t2}});
+  });
+  // Stale no-op revision: cloud already contains this closure.
+  s.edit({...closed,_sync_rev:'old-cleanup'});
+  await s.api.sincronizzaCompleto();
+  assert.equal(s.local.get('MISDO').stato_chiusura,'aperto');
+  assert.equal(s.remote.get('MISDO').stato_chiusura,'aperto');
+  assert.equal(s.local.get('MISDO')._sync_rev,undefined);
 });

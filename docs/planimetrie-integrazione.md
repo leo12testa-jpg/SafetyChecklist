@@ -18,3 +18,6 @@
 
 ## Prossimo gate
 Verificare su iPad reale e dispositivo condiviso, completare regressione audit/storico e gate Storage, quindi PR verificata verso main secondo AGENTS.md. I preesistenti smoke browser DUVRI della schermata operativa sono storici e non sono criteri di accettazione per il nuovo catalogo.
+
+## Correzione RC2
+Il gate cross-browser RC1 aveva 906/910 esiti positivi; tutte le 4 anomalie erano Firefox, la prima nella riapertura dello storico e le altre tre a cascata, poiché la compilazione non era stata inizializzata. Riprodotto deterministicamente un conflitto: il completamento tardivo di una transazione senza modifiche operative poteva sostituire una nuova revisione locale con il precedente snapshot cloud. La correzione verifica l'identità della revisione dentro il merge atomico; una revisione più recente resta in coda e viene unita al remoto. Test aggiunto: fallisce prima della correzione, passa dopo. 46 verifiche mirate e 730/730 test della suite principale superati in locale. Conferma cross-browser ancora affidata al gate GitHub.

@@ -547,7 +547,13 @@ const sync = (() => {
           if (esitoTx.soloPulizia) {
             const esito = await db.unisciSopralluogoRemoto(
               esitoTx.record,
-              (_locale, server) => remotoNormalizzato(server)
+              (corrente, server) => {
+                // A no-op cleanup only acknowledges the revision actually read by the
+                // transaction. Preserve and merge any newer local edit made while it ran.
+                return corrente?._sync_rev && corrente._sync_rev !== rev
+                  ? unisciDocumenti(corrente, server)
+                  : remotoNormalizzato(server);
+              }
             );
             if (esito.cambiato) notificaDatiAggiornati();
           } else {
