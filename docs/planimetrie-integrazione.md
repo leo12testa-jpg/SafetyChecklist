@@ -1,0 +1,20 @@
+# Planimetrie nel Generatore documenti
+
+## Candidato
+- Base GitHub main: 5649ff43339c5e41c71772ee715f21b7c895d737 (ROY Carrefour Daily/Express).
+- Il Generatore documenti porta solo al modulo Planimetrie; vecchia UI DUVRI ritirata. Nessun dato storico, backend o sorgente DUVRI cancellato. I test unitari storici del markup DUVRI usano fixture congelate, non la schermata operativa.
+- Editor Colligo originale adattato allo stile SafetyChecklist. Sigle originali preservate; nessun pittogramma CAD alternativo aggiunto.
+- Salvataggio solo locale, nessuna sincronizzazione cloud e nessuna segregazione per account. Su dispositivi condivisi usare profili/browser dedicati ed esportare prima del cambio dispositivo.
+- Una singola tavola PDF/immagine per sopralluogo. Il JSON conserva coordinate normalizzate, ritaglio CAD (quando presente), pianta e annotazioni; l'importazione crea una nuova copia. Il PDF è una bozza del rilievo (non una tavola conforme/validata).
+- La restituzione tecnica definitiva in DXF/PDF resta nel flusso della skill Colligo con DWG/DXF e libreria segnali.dxf. Non pubblicare la libreria interna nel repository pubblico.
+- PEM e DVR potranno essere aggiunti come moduli al catalogo documenti; non sono generatori attivi in questa versione.
+
+## QA locale
+- 729/729 test Node della suite principale (esclusa app ore-produttività indipendente). Tre wrapper storici Python ora accettano un interprete esplicito via COLLIGO_QA_PYTHON; non sono stati saltati.
+- Browser (Chromium): navigazione, PDF sintetico calibrato, 2 presidi, freccia, punto di affissione, persistenza, JSON/PDF, importazione copia e viewport 390px.
+- Offline Chromium: cache shell PWA, apertura editor, caricamento PDF, annotazione e reload senza rete.
+- DVR: 7 modelli, generazione PDF multipagina e ZIP; UI e layout 1440/1024/820/768/390px.
+- Nessun traffico di produzione durante i test del modulo. Non collaudato su iPad reale, nessun rilascio o merge autorizzato.
+
+## Prossimo gate
+Verificare su iPad reale e dispositivo condiviso, completare regressione audit/storico e gate Storage, quindi PR verificata verso main secondo AGENTS.md. I preesistenti smoke browser DUVRI della schermata operativa sono storici e non sono criteri di accettazione per il nuovo catalogo.

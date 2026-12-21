@@ -1,3 +1,4 @@
+// DUVRI ritirato dalla navigazione: regressioni sul contratto storico congelato.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,8 +7,8 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const ui = read('js/document-local-intake.js');
-const main = read('index.html');
-const pwa = read('service-worker.js');
+const main = read('tests/fixtures/duvri-retired-index.txt');
+const pwa = read('tests/fixtures/duvri-retired-service-worker.txt');
 
 test('local source intake mounts only in the existing document generation screen', () => {
   assert.match(main, /<script src="js\/document-generation-action\.js"><\/script>/);

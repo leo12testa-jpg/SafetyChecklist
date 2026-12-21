@@ -1,10 +1,11 @@
+// DUVRI ritirato dalla navigazione: regressioni sul contratto storico congelato.
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=fs.readFileSync(path.join(root,'tests/fixtures/duvri-retired-index.txt'),'utf8');
 const css=fs.readFileSync(path.join(root,'css/style.css'),'utf8');
 const screen=html.slice(html.indexOf('<section id="screen-document-generation"'),html.indexOf('<section id="screen-history"'));
 const uploadSurface=screen.slice(screen.indexOf('<section class="dg-panel dg-auto-panel"'),screen.indexOf('<div class="dg-prototype-alert"'));

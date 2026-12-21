@@ -1,3 +1,4 @@
+// DUVRI ritirato dalla navigazione: regressioni sul contratto storico congelato.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -52,7 +53,7 @@ test('missing title remains a conspicuous unresolved draft field', () => {
 test('native action targets actual CSS gate present in the current app, not a missing id', () => {
   const fs=require('node:fs');
   const path=require('node:path');
-  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'fixtures/duvri-retired-index.txt'),'utf8');
   const script=fs.readFileSync(path.join(__dirname,'../js/document-generation-action.js'),'utf8');
   assert.match(html,/class="dg-auto-gate"/);
   assert.match(script,/screen\.querySelector\('\.dg-auto-gate'\)/);

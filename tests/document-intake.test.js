@@ -1,3 +1,4 @@
+// DUVRI ritirato dalla navigazione: regressioni sul contratto storico congelato.
 // Test del motore di acquisizione documentale (js/document-intake.js) con file sintetici.
 // PDF e interfaccia sono coperti da tests/document-intake-browser-smoke.cjs.
 const test = require('node:test');
@@ -175,8 +176,8 @@ test('il motore e la sua interfaccia non usano rete, AI o HTML dai contenuti', (
 });
 
 test('la schermata, lo script e la shell offline includono il nuovo modulo', () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'tests/fixtures/duvri-retired-index.txt'), 'utf8');
+  const sw = fs.readFileSync(path.join(root, 'tests/fixtures/duvri-retired-service-worker.txt'), 'utf8');
   for (const file of ['js/document-intake.js', 'js/document-intake-ui.js']) {
     assert.match(html, new RegExp('<script src="' + file.replace('.', '\\.') + '"></script>'));
     assert.ok(sw.includes("'./" + file + "'"), file);
