@@ -77,4 +77,7 @@ const server=makeServer({raw:true});
   assert.deepEqual(errors,[]);
   console.log('PASS: direct PDF upload without data form, category/search/count/undo, 4 annotations, reload, JSON & PDF downloads, reimport, mobile placement, archived previous surveys. Blocked requests: '+blocked.length);
  }finally{await browser.close();server.close();}
-})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
+})().then(()=>{
+  // Keep the orientation/visual PDF contract in the existing cross-browser CI gate.
+  require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'planimetrie-orientation-smoke.cjs')],{stdio:'inherit'});
+}).catch(e=>{console.error(e);server.close();process.exitCode=1;});
