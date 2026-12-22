@@ -135,6 +135,8 @@ footer{border-top:1px solid var(--line);padding:8px 10px;display:grid;gap:8px}
 .elenco button{text-align:left;display:grid;padding:10px 12px;height:auto}
 .elenco button b{font-size:17px}.elenco button span{font-size:13px;color:var(--mute)}
 .dir{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dir button{padding:4px;display:grid;place-items:center;gap:0;min-height:56px;font-weight:700;font-size:24px}
+.dir button small{font-size:12px;font-weight:600;line-height:1}
 .dir button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .nota{font-size:14px;color:var(--mute);margin:8px 0 0}
 #prog{font-size:14px;color:var(--mute)}
@@ -173,7 +175,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px;display:grid;gap:8px}
     <div><label for="sSigla">Tipo</label><select id="sSigla"></select></div>
     <div><label for="sNum">Numero</label><input id="sNum" inputmode="numeric" autocomplete="off"></div>
   </div>
-  <div id="sDirBox"><label>Chi legge la planimetria guarda verso…</label><div class="dir" id="sDir"></div></div>
+  <div id="sDirBox"><label>Verso dove guarda chi legge la planimetria?</label><div class="dir" id="sDir" role="group" aria-label="Orientamento Voi siete qui"></div><p class="nota">Scegli una delle 8 direzioni. La punta blu indica il verso di lettura, anche nel PDF.</p></div>
   <label for="sNota">Nota</label><input id="sNota" autocomplete="off" placeholder="es. dietro la porta, h 1,5 m">
   <div class="bott"><button id="sElimina" style="color:var(--red)">Elimina</button><span class="sp"></span><button class="pri" id="sOk">Fatto</button></div>
 </div></div>
@@ -225,7 +227,14 @@ const TIPI=[
  ['SC1','Scale scendi sx',G,0],['SC2','Scale scendi dx',G,0],['SC3','Scale sali dx',G,0],['SC4','Scale sali sx',G,0]
 ];
 const TIPO=Object.fromEntries(TIPI.map(t=>[t[0],{s:t[0],nome:t[1],col:t[2],num:t[3]}]));
-const DIR=[['su','↑'],['destra','→'],['giu','↓'],['sinistra','←']];
+// 0° = alto della pianta; incrementi orari di 45°. Il valore è la rotazione CAD antioraria per portare il verso di lettura in alto.
+const DIR=[['su','↑',0,'Alto'],['su-destra','↗',45,'Alto destra'],['destra','→',90,'Destra'],['giu-destra','↘',135,'Basso destra'],['giu','↓',180,'Basso'],['giu-sinistra','↙',225,'Basso sinistra'],['sinistra','←',270,'Sinistra'],['su-sinistra','↖',315,'Alto sinistra']];
+const direzione=k=>DIR.find(d=>d[0]===k);
+function geometriaVsq(x,y,r,dir){
+  const d=direzione(dir)||direzione('su'),a=(d[2]-90)*Math.PI/180;
+  const punto=(lung,ang)=>[x+lung*Math.cos(ang),y+lung*Math.sin(ang)];
+  return {angolo:d[2],punta:punto(r*2.1,a),base1:punto(r*.9,a-.9),base2:punto(r*.9,a+.9)};
+}
 
 /* ---------- stato ---------- */
 const $=i=>document.getElementById(i);
@@ -364,9 +373,9 @@ function disegna(){
   if(frecciaDa)h+=`<circle cx="${frecciaDa[0]*W}" cy="${frecciaDa[1]*H}" r="${7*k}" fill="#0a7d3b"/>`;
   for(const v of S.vsq){
     const x=v.u*W,y=v.v*H,on=sel&&sel.k==='v'&&sel.id===v.id;
-    const ang={su:-90,destra:0,giu:90,sinistra:180}[v.dir||'su']*Math.PI/180,L=R*2.1;
+    const g=geometriaVsq(x,y,R,v.dir);
     h+=`<g>${on?`<circle cx="${x}" cy="${y}" r="${R*1.45}" fill="#ffe600"/>`:''}<circle cx="${x}" cy="${y}" r="${R}" fill="#1d4ed8" stroke="#fff" stroke-width="${2*k}"/>`+
-       `<path d="M${x+L*Math.cos(ang)} ${y+L*Math.sin(ang)}L${x+R*0.9*Math.cos(ang-0.9)} ${y+R*0.9*Math.sin(ang-0.9)}L${x+R*0.9*Math.cos(ang+0.9)} ${y+R*0.9*Math.sin(ang+0.9)}Z" fill="#1d4ed8"/></g>`;
+       `<path data-vsq-dir="${direzione(v.dir)?.[0]||'su'}" d="M${g.punta.join(' ')}L${g.base1.join(' ')}L${g.base2.join(' ')}Z" fill="#1d4ed8"/></g>`;
   }
   for(const p of S.presidi){
     const t=TIPO[p.s]||{col:'#d71920'},x=p.u*W,y=p.v*H,on=sel&&sel.k==='p'&&sel.id===p.id;
@@ -408,7 +417,7 @@ function apriScheda(){
   $('sNota').value=o.nota||'';
   $('fSel').classList.remove('hid');
 }
-function disegnaDir(d){$('sDir').innerHTML=DIR.map(([k,f])=>`<button data-d="${k}" class="${k===d?'on':''}" aria-label="${k}">${f}</button>`).join('')}
+function disegnaDir(d){$('sDir').innerHTML=DIR.map(([k,f,a,n])=>`<button type="button" data-d="${k}" class="${k===d?'on':''}" aria-pressed="${k===d}" aria-label="${n}, ${a} gradi">${f}<small>${a}°</small></button>`).join('')}
 
 /* ---------- tocchi: tocca per incollare, trascina per spostare, due dita per zoom ---------- */
 const punti=new Map();let gesto=null;
@@ -582,7 +591,7 @@ $('fImporta').addEventListener('change',async e=>{
     if(d.presidi.length+d.frecce.length+d.vsq.length>5000)throw Error('Troppe annotazioni');
     obj.presidi=d.presidi.map(x=>{if(!Object.hasOwn(TIPO,x.s)||!coord(x.u)||!coord(x.v))throw Error('Presidio');return {id:nuovoId(),s:x.s,n:text(x.n),u:x.u,v:x.v,nota:text(x.nota)}});
     obj.frecce=d.frecce.map(x=>{if(![x.u1,x.v1,x.u2,x.v2].every(coord))throw Error('Freccia');return {id:nuovoId(),u1:x.u1,v1:x.v1,u2:x.u2,v2:x.v2,nota:text(x.nota)}});
-    obj.vsq=d.vsq.map(x=>{if(!coord(x.u)||!coord(x.v)||!DIR.some(y=>y[0]===x.dir))throw Error('Orientamento');return {id:nuovoId(),u:x.u,v:x.v,dir:x.dir,nota:text(x.nota)}});
+    obj.vsq=d.vsq.map(x=>{const dir=direzione(x.dir);if(!coord(x.u)||!coord(x.v)||!dir||(x.rotazione!==undefined&&x.rotazione!==dir[2]))throw Error('Orientamento');return {id:nuovoId(),u:x.u,v:x.v,dir:x.dir,nota:text(x.nota)}});
     if(d.pianta){
       const pi=d.pianta;
       if(!Number.isInteger(pi.w)||!Number.isInteger(pi.h)||pi.w<1||pi.h<1||pi.w>4096||pi.h>4096)throw Error('Dimensioni');
@@ -616,6 +625,7 @@ $('bInvia').onclick=()=>{
 };
 async function datiEsportati(conImmagine){
   const d=JSON.parse(JSON.stringify(S));
+  for(const q of d.vsq){const dir=direzione(q.dir);if(!dir)throw Error('Orientamento VSQ non valido');q.rotazione=dir[2];}
   if(conImmagine&&d.pianta&&!d.pianta.url){
     const b=await IDB.get('img_'+S.id);
     if(b)d.pianta.dataUrl=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
@@ -636,6 +646,13 @@ $('bPdf').onclick=async()=>{
   try{
     if(!S?.pianta||!img.naturalWidth||!window.jspdf)throw Error('Pianta o lettore PDF non disponibile');
     const pdf=new window.jspdf.jsPDF({orientation:S.pianta.w>=S.pianta.h?'landscape':'portrait',unit:'mm',format:'a3'});
+    // Machine-readable geometry for the private Colligo PDF converter. Do not embed notes or personal data.
+    const exportData=await datiEsportati(false), pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
+    const payload={formato:exportData.formato,pianta:pick(exportData.pianta,['w','h','ritaglio']),
+      presidi:exportData.presidi.map(q=>pick(q,['s','n','u','v'])),
+      frecce:exportData.frecce.map(q=>pick(q,['u1','v1','u2','v2'])),
+      vsq:exportData.vsq.map(q=>pick(q,['u','v','dir','rotazione']))};
+    pdf.setProperties({subject:'colligo-rilievo-pem/1:'+encodeURIComponent(JSON.stringify(payload))});
     const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),margin=12;
     pdf.setTextColor(30,58,95);pdf.setFontSize(18);pdf.text('RILIEVO PLANIMETRICO - BOZZA',margin,16);
     pdf.setFontSize(10);pdf.text(pdf.splitTextToSize([S.dati.cliente,S.dati.sede,S.dati.indirizzo,S.dati.piano,S.dati.data].filter(Boolean).join(' | '),W-24).slice(0,2),margin,23);
@@ -644,7 +661,14 @@ $('bPdf').onclick=async()=>{
     pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',x,y,pw,ph);
     for(const f of S.frecce){const ax=x+f.u1*pw,ay=y+f.v1*ph,bx=x+f.u2*pw,by=y+f.v2*ph,t=Math.atan2(by-ay,bx-ax);pdf.setDrawColor(10,125,59);pdf.setLineWidth(.9);pdf.line(ax,ay,bx,by);pdf.line(bx,by,bx-3*Math.cos(t-.5),by-3*Math.sin(t-.5));pdf.line(bx,by,bx-3*Math.cos(t+.5),by-3*Math.sin(t+.5));}
     pdf.setFontSize(8);for(const q of S.presidi){const xx=x+q.u*pw,yy=y+q.v*ph,col=TIPO[q.s].col===G?[10,125,59]:[215,25,32];pdf.setFillColor(...col);pdf.circle(xx,yy,1.3,'F');pdf.setTextColor(...col);pdf.text(q.s+(q.n||''),xx+2,yy-.5);}
-    for(const q of S.vsq){const xx=x+q.u*pw,yy=y+q.v*ph;pdf.setFillColor(29,78,216);pdf.circle(xx,yy,1.8,'F');pdf.setTextColor(29,78,216);pdf.text('VSQ',xx+2.5,yy);}
+    for(const q of S.vsq){
+      const xx=x+q.u*pw,yy=y+q.v*ph,r=2.1,g=geometriaVsq(xx,yy,r,q.dir);
+      pdf.setFillColor(29,78,216);pdf.setDrawColor(255,255,255);pdf.setLineWidth(.25);pdf.circle(xx,yy,r,'FD');
+      pdf.triangle(...g.punta,...g.base1,...g.base2,'F');
+      pdf.setFontSize(8);pdf.setTextColor(29,78,216);
+      const label='VSQ '+g.angolo+'°',lw=pdf.getTextWidth(label),a=xx+5.4;
+      pdf.text(label,a+lw<=W-margin?a:xx-5.4-lw,yy+.8);
+    }
     pdf.setTextColor(70,80,90);pdf.setFontSize(9);pdf.text('Bozza del rilievo - non sostituisce la tavola definitiva. Sigle e posizioni da verificare.',margin,H-10);
     pdf.save(nomeFile().replace(/\.json$/,'_BOZZA.pdf'));$('fineEsito').textContent='Anteprima PDF scaricata.';
   }catch(e){$('fineEsito').textContent='Anteprima non disponibile: '+(e.message||'errore');}
